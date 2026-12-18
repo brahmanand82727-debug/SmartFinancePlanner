@@ -1,0 +1,218 @@
+package com.smartfinance.planner.presentation.requirements
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallTopAppBar
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.compose.NavController
+import androidx.navigation.compose.getString
+import com.smartfinance.planner.presentation.common.composables.InputField
+import com.smartfinance.planner.presentation.common.composables.PrimaryButton
+import com.smartfinance.planner.presentation.common.composables.SecondaryButton
+import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import com.smartfinance.planner.domain.requirements.model.Requirement
+import com.smartfinance.planner.data.local.entity.Priority
+import com.smartfinance.planner.data.local.entity.NeedWant
+import com.smartfinance.planner.data.local.entity.RequirementStatus
+
+@Composable
+fun AddEditRequirementScreen(
+    navController: NavController,
+    viewModel: RequirementViewModel = hiltViewModel(),
+    requirementId: Long = 0,
+    isEdit: Boolean = false
+) {
+    val name by remember { mutableStateOf("") }
+    val price by remember { mutableStateOf("") }
+    val quantity by remember { mutableStateOf("1") }
+    val category by remember { mutableStateOf("Food") }
+    val priority by remember { mutableStateOf(Priority.CRITICAL) }
+    val needWant by remember { mutableStateOf(NeedWant.NEED) }
+    val notes by remember { mutableStateOf("") }
+
+    val categories = listOf("Food", "Transport", "Shopping", "Bills", "Entertainment", "Health", "Education", "Other")
+    val priorities = listOf(Priority.CRITICAL, Priority.HIGH, Priority.MEDIUM, Priority.LOW)
+    val needWants = listOf(NeedWant.NEED, NeedWant.WANT)
+
+    val catExpanded by remember { mutableStateOf(false) }
+    val priExpanded by remember { mutableStateOf(false) }
+    val nwExpanded by remember { mutableStateOf(false) }
+
+    androidx.compose.runtime.LaunchedEffect(requirementId) {
+        if (isEdit && requirementId > 0) {
+            viewModel.requirements.find { it.id == requirementId }?.let { req ->
+                name = req.name
+                price = (req.expectedPrice / 100).toString()
+                quantity = req.quantity.toString()
+                category = req.category
+                priority = req.priority
+                needWant = req.needWant
+                notes = req.notes ?: ""
+            }
+        }
+    }
+
+    val canSave = name.isNotBlank() && price.toDoubleOrNull() != null && price.toDouble()! > 0 && quantity.toIntOrNull() != null && quantity.toInt()! >= 1
+
+    Scaffold(
+        topBar = {
+            SmallTopAppBar(
+                title = { Text(if (isEdit) "Edit Requirement" else "Add New Requirement", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                )
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            InputField(label = "Name *", value = name, onValueChange = { name = it })
+            InputField(
+                label = "Expected Price (₹) *",
+                value = price,
+                onValueChange = { price = it },
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+            )
+            InputField(
+                label = "Quantity *",
+                value = quantity,
+                onValueChange = { quantity = it },
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ExposedDropdownMenuBox(expanded = catExpanded, onExpandedChange = { catExpanded = it }) {
+                    TextField(
+                        value = category,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Category *") },
+                        trailingIcon = { Icon(Icons.Default.ArrowBack, contentDescription = "Expand") },
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                    )
+                    DropdownMenu(expanded = catExpanded, onDismissRequest = { catExpanded = false }) {
+                        categories.forEach { cat ->
+                            DropdownMenuItem(
+                                text = { Text(cat) },
+                                onClick = { category = cat; catExpanded = false }
+                            )
+                        }
+                    }
+                }
+                ExposedDropdownMenuBox(expanded = priExpanded, onExpandedChange = { priExpanded = it }) {
+                    TextField(
+                        value = priority.name,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Priority *") },
+                        trailingIcon = { Icon(Icons.Default.ArrowBack, contentDescription = "Expand") },
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                    )
+                    DropdownMenu(expanded = priExpanded, onDismissRequest = { priExpanded = false }) {
+                        priorities.forEach { pri ->
+                            DropdownMenuItem(
+                                text = { Text(pri.name) },
+                                onClick = { priority = pri; priExpanded = false }
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ExposedDropdownMenuBox(expanded = nwExpanded, onExpandedChange = { nwExpanded = it }) {
+                    TextField(
+                        value = needWant.name,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Need/Want *") },
+                        trailingIcon = { Icon(Icons.Default.ArrowBack, contentDescription = "Expand") },
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                    )
+                    DropdownMenu(expanded = nwExpanded, onDismissRequest = { nwExpanded = false }) {
+                        needWants.forEach { nw ->
+                            DropdownMenuItem(
+                                text = { Text(nw.name) },
+                                onClick = { needWant = nw; nwExpanded = false }
+                            )
+                        }
+                    }
+                }
+            }
+
+            InputField(
+                label = "Notes",
+                value = notes,
+                onValueChange = { notes = it },
+                singleLine = false
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SecondaryButton("Cancel") { navController.popBackStack() }
+                PrimaryButton(if (isEdit) "Save Changes" else "Save", enabled = canSave) {
+                    val req = Requirement(
+                        id = if (isEdit) requirementId else 0,
+                        name = name,
+                        expectedPrice = (price.toDouble() * 100).toLong(),
+                        quantity = quantity.toInt(),
+                        purchasedUnits = if (isEdit) viewModel.requirements.find { it.id == requirementId }?.purchasedUnits ?: 0 else 0,
+                        category = category,
+                        priority = priority,
+                        needWant = needWant,
+                        notes = if (notes.isBlank()) null else notes,
+                        status = if (isEdit) viewModel.requirements.find { it.id == requirementId }?.status ?: RequirementStatus.PLANNED else RequirementStatus.PLANNED
+                    )
+                    if (isEdit) {
+                        viewModel.updateRequirement(req)
+                    } else {
+                        viewModel.addRequirement(req)
+                    }
+                    navController.popBackStack()
+                }
+            }
+        }
+    }
+}

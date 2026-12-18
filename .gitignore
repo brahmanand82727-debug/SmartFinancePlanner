@@ -1,0 +1,46 @@
+# Build outputs
+/build
+/app/build
+/.gradle
+/gradle/wrapper/dists
+
+# IDE / OS
+/.idea
+*.iml
+*.iws
+*.ipr
+.DS_Store
+Thumbs.db
+
+# Local config / secrets
+local.properties
+*.keystore
+*.jks
+*.properties
+!gradle.properties
+!gradle/wrapper/gradle-wrapper.properties
+
+# Android
+*.apk
+*.ap_
+*.aab
+*.so
+
+# Gradle
+.gradle
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# Kotlin
+*.class
+
+# Reports
+*.html
+*.xml
+!lint-results.xml
+
+# Misc
+*.log
+*.tmp
+*.bak
+~*

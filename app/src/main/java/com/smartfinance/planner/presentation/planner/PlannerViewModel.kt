@@ -1,0 +1,78 @@
+package com.smartfinance.planner.presentation.planner
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.smartfinance.planner.core.Result
+import com.smartfinance.planner.domain.planner.model.PlanOutput
+import com.smartfinance.planner.domain.planner.model.PlanStrategy
+import com.smartfinance.planner.domain.planner.usecase.GeneratePlanUseCase
+import com.smartfinance.planner.domain.planner.usecase.ConfirmPurchaseUseCase
+import com.smartfinance.planner.domain.planner.usecase.SelectedItemQty
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import dagger.hilt.android.lifecycle.HiltViewModel
+
+@HiltViewModel
+class PlannerViewModel @Inject constructor(
+    private val generatePlan: GeneratePlanUseCase,
+    private val confirmPurchase: ConfirmPurchaseUseCase
+) : ViewModel() {
+
+    enum class UiState {
+        Loading,
+        Content(PlanOutput),
+        Confirming,
+        Error(String)
+    }
+
+    var uiState by mutableStateOf<UiState>(UiState.Loading)
+        private set
+
+    var overrideBalance: Long? = null
+        private set
+
+    init {
+        generatePlans()
+    }
+
+    fun setOverrideBalance(balance: Long?) {
+        overrideBalance = balance
+    }
+
+    fun generatePlans(strategy: PlanStrategy = PlanStrategy.BALANCED) {
+        viewModelScope.launch {
+            uiState = UiState.Loading
+            val result = generatePlan.execute(overrideBalance = overrideBalance, strategy = strategy)
+            uiState = UiState.Content(result)
+        }
+    }
+
+    fun generateAllThreePlans() {
+        // For now, just generate balanced. The UI will call generatePlans for each strategy
+        generatePlans(PlanStrategy.BALANCED)
+    }
+
+    fun confirmPurchase(planType: PlanStrategy, selectedItems: List<SelectedItemQty>) {
+        viewModelScope.launch {
+            uiState = UiState.Confirming
+            val result = confirmPurchase.execute(planType, selectedItems)
+            when (result) {
+                is Result.Success -> {
+                    uiState = UiState.Loading
+                    generatePlans()
+                }
+                is Result.Failure -> uiState = UiState.Error(result.error)
+            }
+        }
+    }
+
+    fun dismissError() {
+        if (uiState is UiState.Error) {
+            uiState = UiState.Loading
+            generatePlans()
+        }
+    }
+}

@@ -1,0 +1,88 @@
+# Risks & Issues - Smart Finance & Purchase Planner
+
+**Project:** Smart Finance & Purchase Planner
+**Last Updated:** 2026-12-17
+**Phase:** 0 - Initial Risk Identification
+
+---
+
+## Risk Register
+
+| Risk ID | Risk Description | Category | Likelihood | Impact | Score (L×I) | Mitigation Strategy | Owner | Status |
+|---------|------------------|----------|------------|--------|-------------|---------------------|-------|--------|
+| RSK-001 | **No Android emulator configured** - cannot run UI tests or verify builds without physical device | Technical | High | High | 9 | Create AVD during Phase 1; verify physical device availability with user | PM / Build Engineer | 🟡 Open |
+| RSK-002 | **System Gradle 5.6.4 is outdated** - may not support modern Android Gradle Plugin / Kotlin versions | Technical | Medium | High | 6 | Use Gradle Wrapper per project (standard practice); verify wrapper version in build | Build Engineer | 🟡 Open |
+| RSK-003 | **Memory pressure on build machine** - 5.7GB RAM with Gradle daemon + Cloudroom + other processes caused OOM risk earlier | Infrastructure | High | High | 9 | Monitor memory; stop non-essential processes during builds; consider swap tuning | PM / DevOps | 🟡 Open |
+| RSK-004 | **Scope creep from undecided requirements** - 14 open decisions (DEC-001 to DEC-015) could expand scope significantly | Scope | High | Medium | 6 | Phase 1 must lock core scope; defer nice-to-haves to post-MVP backlog | PM | 🟡 Open |
+| RSK-005 | **Calculation engine complexity** - Knapsack optimization with priorities, quantities, reserves needs rigorous testing | Technical | Medium | High | 6 | Build isolated calculation module first; comprehensive unit tests (T-001 to T-012) before UI integration | Budget Logic + QA | 🟡 Open |
+| RSK-006 | **Privacy/compliance gaps** - Financial data storage without clear threat model | Security | Medium | High | 6 | Define threat model in Phase 5; encrypt local DB; no network permissions without approval | Security Reviewer | 🟡 Open |
+| RSK-007 | **AI-assisted development tool uncertainty** - No confirmed toolchain; Hermes profiles vs external agents | Process | Medium | Medium | 4 | Confirm toolchain in Phase 0/1; document limitations; have fallback to manual coding | PM | 🟡 Open |
+| RSK-008 | **No AVD + unknown device access** - Cannot validate APK on real Android environment | Testing | High | High | 9 | Priority: create AVD in Phase 1; confirm user device availability for testing | PM / Build Engineer | 🟡 Open |
+| RSK-009 | **Financial calculation correctness** - Bugs could mislead user's spending decisions | Functional | Low | Critical | 8 | Deterministic engine only; exhaustive unit tests; independent verification; no LLM arithmetic | Budget Logic + QA | 🟡 Open |
+| RSK-010 | **Data loss risk** - Crashes/interrupted edits could lose user financial data | Reliability | Medium | High | 6 | Room with transactions; auto-save; backup/export; crash recovery testing | Data Specialist + QA | 🟡 Open |
+
+---
+
+## Active Issues
+
+| Issue ID | Description | Severity | Status | Owner | Resolution |
+|----------|-------------|----------|--------|-------|------------|
+| ISS-001 | **No AVD configured** - Android emulator not set up for testing | High | 🟡 Open | Build Engineer | Create AVD with API 34, ARM64 |
+| ISS-002 | **Gradle wrapper version unknown** - Each project needs its own wrapper; system Gradle is 5.6.4 | Medium | 🟡 Open | Build Engineer | Verify when project initialized |
+| ISS-003 | **Physical device status unknown** - ADB shows no devices currently | High | 🟡 Open | PM | Ask user to connect device / enable USB debugging |
+| ISS-004 | **Project documents have conflicting requirement IDs** - R-001 to R-012 in brief, plus derived R-013+ | Low | 🟢 Resolved | PM | Consolidated in REQUIREMENTS_LOG.md with unified numbering |
+| ISS-005 | **Meeting reminders & person notes (R-011) scope unclear** - User mentioned earlier but not confirmed for this app | Medium | 🟡 Open | PM | Add to Phase 1 questions (DEC-012) |
+
+---
+
+## Risk Mitigation Actions (Priority Order)
+
+1. **IMMEDIATE (Phase 0→1 transition):**
+   - Create Android AVD (API 34, arm64-v8a)
+   - Confirm physical device availability with user
+   - Lock Phase 1 scope with user approval
+
+2. **SHORT-TERM (Phase 1-2):**
+   - Resolve DEC-001 to DEC-006 (core scope decisions)
+   - Set up Gradle wrapper in new project
+   - Define calculation algorithm specification
+
+3. **ONGOING (All Phases):**
+   - Memory monitoring during builds (system has 5.7GB RAM)
+   - No uncommitted secrets in repo
+   - Deterministic calculation engine only
+   - Regular backup of project artifacts
+
+---
+
+## Assumptions (Validated in Phase 1)
+
+| Assumption | Validation Needed | Related Risk |
+|------------|-------------------|--------------|
+| User has Android device for testing OR will use emulator | Confirm in Phase 1 | RSK-001, RSK-008 |
+| Java 21 + Android SDK sufficient for modern AGP | Verify AGP compatibility | RSK-002 |
+| Offline-first, local-only storage acceptable | Confirm via DEC-003 | RSK-006 |
+| INR (₹) only for MVP | Confirm via DEC-004 | - |
+| No external AI service for financial calculations | Confirm via R-033 | RSK-009 |
+| Hermes profiles will be used for specialist roles | Confirm profile assignments | RSK-007 |
+
+---
+
+## Contingency Plans
+
+| Trigger | Contingency |
+|---------|-------------|
+| Build machine OOM during Gradle | Stop Cloudroom/other processes; increase swap; build in stages |
+| No physical device + AVD too slow | Use cloud device farm (if budget allows) or optimize AVD (ARM64, GPU) |
+| Calculation algorithm too complex for MVP | Simplify to priority-first greedy; defer knapsack to v2 |
+| Scope decisions delayed | Timebox Phase 1 to 2 sessions; PM makes provisional decisions with user review |
+| Privacy requirements change | Modular data layer; Room DAO abstraction allows encryption swap |
+
+---
+
+## Risk Review Schedule
+
+- **Phase 0→1 Gate:** Review all High risks (RSK-001, 003, 004, 008, 009)
+- **Phase 2→3 Gate:** Review Technical risks (RSK-002, 005, 009)
+- **Phase 5→6 Gate:** Review Security & Reliability (RSK-006, 010)
+- **Pre-Release:** Full risk register review

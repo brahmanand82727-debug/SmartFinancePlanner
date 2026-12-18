@@ -1,0 +1,73 @@
+package com.smartfinance.planner.presentation.requirements
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.smartfinance.planner.core.Result
+import com.smartfinance.planner.domain.common.repository.RequirementRepository
+import com.smartfinance.planner.domain.requirements.model.Requirement
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import dagger.hilt.android.lifecycle.HiltViewModel
+
+@HiltViewModel
+class RequirementViewModel @Inject constructor(
+    private val requirementRepo: RequirementRepository
+) : ViewModel() {
+
+    var requirements by mutableStateOf<List<Requirement>>(emptyList())
+        private set
+
+    var filterStatus: String? = null
+        private set
+
+    var sortBy: String = "priority"
+        private set
+
+    init {
+        loadRequirements()
+    }
+
+    fun loadRequirements() {
+        viewModelScope.launch {
+            val allReqs = requirementRepo.observeAll().first()
+            val filtered = when (filterStatus) {
+                null -> allReqs
+                else -> allReqs.filter { it.status.name == filterStatus.uppercase() }
+            }
+            val sorted = when (sortBy) {
+                "name" -> filtered.sortedBy { it.name }
+                "price" -> filtered.sortedByDescending { it.expectedPrice }
+                "category" -> filtered.sortedBy { it.category }
+                else -> filtered.sortedByDescending { it.priority.ordinal }
+            }
+            requirements = sorted
+        }
+    }
+
+    fun setFilter(status: String?) {
+        filterStatus = status
+        loadRequirements()
+    }
+
+    fun setSort(sort: String) {
+        sortBy = sort
+        loadRequirements()
+    }
+
+    suspend fun addRequirement(requirement: Requirement): Result<Long> = requirementRepo.insert(requirement)
+
+    suspend fun updateRequirement(requirement: Requirement): Result<Unit> {
+        requirementRepo.update(requirement)
+        return Result.Success(Unit)
+    }
+
+    suspend fun deleteRequirement(id: Long): Result<Unit> {
+        requirementRepo.delete(id)
+        loadRequirements()
+        return Result.Success(Unit)
+    }
+}

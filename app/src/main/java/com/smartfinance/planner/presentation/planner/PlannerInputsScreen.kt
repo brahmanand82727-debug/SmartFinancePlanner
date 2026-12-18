@@ -1,0 +1,198 @@
+package com.smartfinance.planner.presentation.planner
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallTopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.Balance
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.compose.NavController
+import com.smartfinance.planner.presentation.common.composables.PrimaryButton
+import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import com.smartfinance.planner.domain.planner.model.PlanStrategy
+
+@Composable
+fun PlannerInputsScreen(
+    navController: NavController,
+    viewModel: PlannerViewModel = hiltViewModel()
+) {
+    val selectedStrategy by remember { mutableStateOf(PlanStrategy.BALANCED) }
+    val budgetText by remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = {
+            SmallTopAppBar(
+                title = { Text("Purchase Planner", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                )
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Budget Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Current Balance", fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = "₹${viewModel.uiState.getOrNull()?.let { (it as? PlannerViewModel.UiState.Content)?.planOutput?.remainingBalance ?: 0 } + viewModel.uiState.getOrNull()?.let { (it as? PlannerViewModel.UiState.Content)?.planOutput?.totalCost ?: 0 }}",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                    )
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = budgetText,
+                        onValueChange = { budgetText = it },
+                        label = { Text("Budget for this plan (₹)") },
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.ui.text.input.KeyboardType.Number,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            // Strategy Selection
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Select Strategy", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                
+                StrategyOption(
+                    strategy = PlanStrategy.PRIORITY_FIRST,
+                    selected = selectedStrategy == PlanStrategy.PRIORITY_FIRST,
+                    onClick = { selectedStrategy = PlanStrategy.PRIORITY_FIRST },
+                    icon = Icons.Default.Psychology,
+                    title = "Priority-First",
+                    description = "Maximize importance score"
+                )
+                StrategyOption(
+                    strategy = PlanStrategy.MAX_ITEMS,
+                    selected = selectedStrategy == PlanStrategy.MAX_ITEMS,
+                    onClick = { selectedStrategy = PlanStrategy.MAX_ITEMS },
+                    icon = Icons.Default.FormatListNumbered,
+                    title = "Max Items",
+                    description = "Fit the most items"
+                )
+                StrategyOption(
+                    strategy = PlanStrategy.BALANCED,
+                    selected = selectedStrategy == PlanStrategy.BALANCED,
+                    onClick = { selectedStrategy = PlanStrategy.BALANCED },
+                    icon = Icons.Default.Balance,
+                    title = "Balanced",
+                    description = "Importance + affordability",
+                    recommended = true
+                )
+            }
+
+            // Generate Button
+            when (viewModel.uiState) {
+                PlannerViewModel.UiState.Loading -> {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp)
+                    )
+                }
+                PlannerViewModel.UiState.Error -> { /* handled in results */ }
+                else -> {
+                    PrimaryButton("⚡ Generate Plan") {
+                        viewModel.generatePlans(selectedStrategy)
+                        navController.navigate("plan_results?planType=${selectedStrategy.name}")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun StrategyOption(
+    strategy: PlanStrategy,
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: androidx.compose.material.icons.filled.Home,
+    title: String,
+    description: String,
+    recommended: Boolean = false
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .then(if (recommended) Modifier else Modifier),
+        colors = androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = if (selected) androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer else androidx.compose.material3.MaterialTheme.colorScheme.surface
+        ),
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = onClick,
+                colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                    selectedColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                )
+            )
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
+            Icon(icon, contentDescription = title, tint = androidx.compose.material3.MaterialTheme.colorScheme.primary)
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    if (recommended) {
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
+                        androidx.compose.material3.Chip(
+                            onClick = {},
+                            colors = androidx.compose.material3.ChipDefaults.chipColors(
+                                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
+                            )
+                        ) {
+                            Text("Recommended", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Text(text = description, fontSize = 12.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}

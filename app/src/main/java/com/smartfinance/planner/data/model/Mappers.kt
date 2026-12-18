@@ -1,0 +1,35 @@
+package com.smartfinance.planner.data.model
+
+import com.smartfinance.planner.data.local.entity.*
+import com.smartfinance.planner.domain.balance.model.Balance
+import com.smartfinance.planner.domain.common.repository.Transaction
+import com.smartfinance.planner.domain.planner.model.PlanResult
+import com.smartfinance.planner.domain.planner.model.PlanType
+import com.smartfinance.planner.domain.requirements.model.Requirement
+import com.smartfinance.planner.domain.requirements.model.RequirementStatus
+
+fun BalanceEntity.toDomain(): Balance = Balance(currentAmount, lastUpdated, useTransactionLedger)
+fun Balance.toEntity(): BalanceEntity = BalanceEntity(1, currentAmount, lastUpdated, useTransactionLedger)
+
+fun TransactionEntity.toDomain(): Transaction = Transaction(
+    id, type, amount, category, description, date, linkedRequirementId, createdAt
+)
+fun Transaction.toEntity(): TransactionEntity = TransactionEntity(
+    id, type, amount, category, description, date, linkedRequirementId, createdAt
+)
+
+fun RequirementEntity.toDomain(): Requirement = Requirement(
+    id, name, expectedPrice, quantity, purchasedUnits, category,
+    priority, needWant, desiredDate, notes, status, createdAt, updatedAt
+)
+fun Requirement.toEntity(): RequirementEntity = RequirementEntity(
+    id, name, expectedPrice, quantity, purchasedUnits, category,
+    priority, needWant, desiredDate, notes, status, createdAt, updatedAt
+)
+
+fun PlanResultEntity.toDomain(): PlanResult = PlanResult(
+    id, planType, inputBalance, selectedItemIds, totalCost, remainingBalance, explanation, createdAt
+)
+fun PlanResult.toEntity(): PlanResultEntity = PlanResultEntity(
+    id, planType, inputBalance, selectedItemIds, totalCost, remainingBalance, explanation, createdAt
+)

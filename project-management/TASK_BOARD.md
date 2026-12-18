@@ -1,0 +1,159 @@
+# Task Board - Smart Finance & Purchase Planner
+
+**Project:** Smart Finance & Purchase Planner
+**Last Updated:** 2026-12-17
+**Phase:** 0 - Environment Audit Complete, Awaiting Phase 1 Approval
+
+---
+
+## Task Status Legend
+- 🔴 **Blocked** - Cannot start (dependency/external)
+- 🟡 **Ready** - Can start, waiting for assignment
+- 🔵 **In Progress** - Currently being worked
+- 🟢 **Done** - Completed and verified
+- ⚪ **Not Started** - Future phase
+
+---
+
+## Phase 0: Environment & Profile Audit
+
+| Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
+|---------|------|------------------|--------------|--------|--------|----------|
+| P0-T01 | Audit Hermes profiles & roles | PM | - | 🟢 Done | Profile-to-role mapping | See below |
+| P0-T02 | Scan installed skills for Android relevance | PM | - | 🟢 Done | Skill inventory | See below |
+| P0-T03 | Verify Android SDK, JDK, Gradle, ADB | PM | - | 🟢 Done | Environment readiness report | Java 21, SDK, ADB 37.0.3 |
+| P0-T04 | Check emulator/AVD availability | PM | - | 🟢 Done | No AVDs configured | Need setup |
+| P0-T05 | Check physical device connectivity | PM | - | 🔴 Blocked | Device status | User confirmation needed |
+| P0-T06 | Create project folder structure | PM | - | 🟢 Done | `/home/pummy/SmartFinancePlanner/` | Verified |
+| P0-T07 | Copy project documents to docs/ | PM | P0-T06 | 🟢 Done | Both briefs in docs/ | Verified |
+| P0-T08 | Create initial project mgmt docs | PM | P0-T06 | 🟢 Done | STATUS, REQS, DECISIONS, TASKS, RISKS | This board |
+
+---
+
+## Phase 1: Requirements Discovery (Pending Approval)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
+|---------|------|------------------|--------------|--------|--------|----------|
+| P1-T01 | Separate confirmed vs. assumed requirements | Product Analyst | Phase 0 approval | ⚪ Not Started | Updated REQUIREMENTS_LOG.md | |
+| P1-T02 | Identify conflicts & gaps in requirements | Product Analyst | P1-T01 | ⚪ Not Started | Gap analysis | |
+| P1-T03 | Prioritize open questions for user | Product Analyst | P1-T01 | ⚪ Not Started | Question batch #1 | |
+| P1-T04 | Present Phase 1 findings to user | PM | P1-T01, P1-T02, P1-T03 | ⚪ Not Started | Approval request | |
+| P1-T05 | Obtain user decisions on DEC-001 to DEC-015 | PM | P1-T04 | ⚪ Not Started | Updated DECISION_LOG.md | |
+
+---
+
+## Phase 2: Product Definition (Future)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status |
+|---------|------|------------------|--------------|--------|
+| P2-T01 | Produce PRD with acceptance criteria | Product Analyst | Phase 1 approval | ⚪ Not Started |
+| P2-T02 | Define user journeys & navigation map | UX/UI Designer | P2-T01 | ⚪ Not Started |
+| P2-T03 | Confirm balance model, item model, strategy | PM + User | P2-T01 | ⚪ Not Started |
+
+---
+
+## Phase 3: Calculation Design (Future)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status |
+|---------|------|------------------|--------------|--------|
+| P3-T01 | Compare optimization strategies | Budget Logic Specialist | Phase 2 approval | ⚪ Not Started |
+| P3-T02 | Specify deterministic algorithm | Budget Logic Specialist | P3-T01 | ⚪ Not Started |
+| P3-T03 | Demonstrate examples & edge cases | Budget Logic Specialist | P3-T02 | ⚪ Not Started |
+| P3-T04 | Create unit test specifications | QA Engineer | P3-T02 | ⚪ Not Started |
+
+---
+
+## Phase 4: UI/UX Design (Future)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status |
+|---------|------|------------------|--------------|--------|
+| P4-T01 | Create navigation flow diagram | UX/UI Designer | Phase 3 approval | ⚪ Not Started |
+| P4-T02 | Design system (colors, typography, spacing) | UX/UI Designer | P4-T01 | ⚪ Not Started |
+| P4-T03 | Wireframe all 10+ screens | UX/UI Designer | P4-T01 | ⚪ Not Started |
+| P4-T04 | Create visual previews | UX/UI Designer | P4-T03 | ⚪ Not Started |
+| P4-T05 | Accessibility review | UX/UI Designer | P4-T04 | ⚪ Not Started |
+
+---
+
+## Phase 5: Architecture (Future)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status |
+|---------|------|------------------|--------------|--------|
+| P5-T01 | Select & justify tech stack | Android Architect | Phase 4 approval | ⚪ Not Started |
+| P5-T02 | Define data model & Room schema | Data Specialist | P5-T01 | ⚪ Not Started |
+| P5-T03 | Define modules, repositories, DI | Android Architect | P5-T01 | ⚪ Not Started |
+| P5-T04 | Define backup, privacy, test approach | Security/Privacy + QA | P5-T02 | ⚪ Not Started |
+
+---
+
+## Phase 6: MVP Implementation (Future)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status |
+|---------|------|------------------|--------------|--------|
+| P6-T01 | App shell & navigation | Android Developer | Phase 5 approval | ⚪ Not Started |
+| P6-T02 | Requirement list & add/edit | Android Developer | P6-T01 | ⚪ Not Started |
+| P6-T03 | Balance & transaction tracking | Android Developer | P6-T01 | ⚪ Not Started |
+| P6-T04 | Budget optimizer engine | Budget Logic + Android Dev | P3-T02, P6-T01 | ⚪ Not Started |
+| P6-T05 | Purchase plan results screen | Android Developer | P6-T04 | ⚪ Not Started |
+| P6-T06 | Purchase confirmation & expense record | Android Developer | P6-T05 | ⚪ Not Started |
+| P6-T07 | Dashboard & basic history | Android Developer | P6-T01 | ⚪ Not Started |
+
+---
+
+## Phase 7: QA & Hardening (Future)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status |
+|---------|------|------------------|--------------|--------|
+| P7-T01 | Unit test optimizer (all T-001 to T-012) | QA Engineer | P6-T04 | ⚪ Not Started |
+| P7-T02 | Data persistence tests | QA Engineer | P6-T03 | ⚪ Not Started |
+| P7-T03 | UI & regression tests | QA Engineer | P6-T07 | ⚪ Not Started |
+| P7-T04 | Emulator & device testing | QA Engineer | P7-T01 | ⚪ Not Started |
+
+---
+
+## Phase 8: APK & Handoff (Future)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status |
+|---------|------|------------------|--------------|--------|
+| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | ⚪ Not Started |
+| P8-T02 | Deliver source project, build instructions | Build/Release Engineer | P8-T01 | ⚪ Not Started |
+| P8-T03 | Test report & known limitations | QA Engineer | P7-T04 | ⚪ Not Started |
+| P8-T04 | Privacy/backup explanation & user guide | PM | P8-T01 | ⚪ Not Started |
+
+---
+
+## Profile-to-Role Mapping (Using Existing Profiles)
+
+| Specialist Role | Hermes Profile | Skills Available |
+|-----------------|----------------|------------------|
+| **Project Manager** | `pm` / `product-manager` | Planning, coordination, decision tracking |
+| **Product Analyst** | `product-manager` | Requirements, PRD, user journeys |
+| **Android Architect** | `software-architect` + `specialist-mobile-app` | Architecture, modular design, Android stack |
+| **UI/UX Designer** | `ux-ui-designer-` | Wireframes, design system, accessibility |
+| **Budget Logic Specialist** | `data-analytics-engineer` | Algorithm design, calculation tests |
+| **Android Developer** | `specialist-mobile-app` + `frontend-engineer` | Kotlin, Compose, Room, implementation |
+| **Data Specialist** | `data-analytics-engineer` | Data model, Room, persistence, backup |
+| **QA Engineer** | `qa-engineer` | Unit/UI/regression testing, test plans |
+| **Security/Privacy Reviewer** | `devops-security-engineer` | Permissions, data handling, secrets |
+| **Build/Release Engineer** | `devops-security-engineer` + `environment-tooling` | Gradle, SDK, APK verification |
+
+---
+
+## Key Available Skills (from /media/pummy/hdd/skills/)
+
+| Skill | Category | Relevance | Status |
+|-------|----------|-----------|--------|
+| `android-cli-setup` | Android | SDK, JDK, Gradle setup | ✅ Installed |
+| `android-app-development` | Android | Full app dev workflow | ✅ Installed |
+| `android-apk-builder` | Android | APK build & verification | ✅ Installed |
+| `android-apk-buildozer` | Android | Buildozer for Kivy | ✅ Installed |
+| `android-app-security-hardening` | Security | Pre-release audit | ✅ Installed |
+| `software-development/test-driven-development` | Testing | TDD enforcement | ✅ Installed |
+| `software-development/e2e-testing` | Testing | Playwright E2E patterns | ✅ Installed |
+| `architecture-decision-records` | Architecture | ADR documentation | ✅ Installed |
+| `design-md` | Design | Google DESIGN.md tokens | ✅ Installed |
+| `software-development/error-handling` | Code Quality | Robust error patterns | ✅ Installed |
+| `software-development/python-project-setup` | Setup | Venv, pip, patching | ✅ Installed |
+| `software-development/oss-source-build` | Build | Source builds on Kali | ✅ Installed |
+
+*91 total skills available - full list in skills directory*

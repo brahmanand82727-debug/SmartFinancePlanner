@@ -1,0 +1,238 @@
+package com.smartfinance.planner.presentation.planner
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallTopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.compose.NavController
+import androidx.navigation.compose.getString
+import com.smartfinance.planner.presentation.common.composables.PrimaryButton
+import com.smartfinance.planner.presentation.common.composables.SecondaryButton
+import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import com.smartfinance.planner.domain.planner.model.PlanOutput
+import com.smartfinance.planner.domain.planner.model.PlanStrategy
+import com.smartfinance.planner.domain.planner.model.SelectedItem
+
+@Composable
+fun PlanResultsScreen(
+    navController: NavController,
+    viewModel: PlannerViewModel = hiltViewModel()
+) {
+    val planType = navController.getString("planType") ?: PlanStrategy.BALANCED.name
+    val strategy = PlanStrategy.valueOf(planType)
+
+    when (viewModel.uiState) {
+        PlannerViewModel.UiState.Loading -> {
+            Scaffold(
+                topBar = { SmallTopAppBar(title = { Text("Plan Results", fontWeight = FontWeight.Bold) }) }
+            ) { padding ->
+                androidx.compose.material3.CircularProgressIndicator(
+                    modifier = Modifier.padding(padding).fillMaxSize()
+                )
+            }
+        }
+        PlannerViewModel.UiState.Error -> {
+            Scaffold(
+                topBar = { SmallTopAppBar(title = { Text("Plan Results", fontWeight = FontWeight.Bold) }) }
+            ) { padding ->
+                Column(
+                    modifier = Modifier.padding(padding).fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text("Error: ${(viewModel.uiState as PlannerViewModel.UiState.Error).message}", color = androidx.compose.material3.MaterialTheme.colorScheme.error)
+                    PrimaryButton("Retry") { viewModel.generatePlans(strategy) }
+                }
+            }
+        }
+        PlannerViewModel.UiState.Content -> {
+            val planOutput = (viewModel.uiState as PlannerViewModel.UiState.Content).planOutput
+            renderPlanResults(navController, planOutput, strategy)
+        }
+        PlannerViewModel.UiState.Confirming -> {
+            Scaffold(
+                topBar = { SmallTopAppBar(title = { Text("Confirming...", fontWeight = FontWeight.Bold) }) }
+            ) { padding ->
+                androidx.compose.material3.CircularProgressIndicator(
+                    modifier = Modifier.padding(padding).fillMaxSize()
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun renderPlanResults(
+    navController: NavController,
+    planOutput: PlanOutput,
+    strategy: PlanStrategy
+) {
+    Scaffold(
+        topBar = {
+            SmallTopAppBar(
+                title = { Text("Plan Results: ${strategy.name.replace("_", " ")}", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Budget Summary
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Available for Purchases", fontSize = 14.sp)
+                        Text("₹${planOutput.remainingBalance + planOutput.totalCost}", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Total Selected", fontSize = 14.sp)
+                        Text("₹${planOutput.totalCost}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
+                    }
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Remaining Balance", fontSize = 14.sp)
+                        Text("₹${planOutput.remainingBalance}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = androidx.compose.material3.MaterialTheme.colorScheme.secondary)
+                    }
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Items Selected", fontSize = 14.sp)
+                        Text("${planOutput.selectedItems.size}", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // Buy Now Items
+            if (planOutput.selectedItems.isNotEmpty()) {
+                Text("Buy Now", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(planOutput.selectedItems) { item ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = androidx.compose.material3.CardDefaults.cardColors(
+                                containerColor = if (planOutput.strategy == PlanStrategy.BALANCED) 
+                                    androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer 
+                                else androidx.compose.material3.MaterialTheme.colorScheme.surface
+                            )
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(text = item.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    androidx.compose.material3.Chip(
+                                        onClick = {},
+                                        colors = androidx.compose.material3.ChipDefaults.chipColors(
+                                            containerColor = when (item.priority.name) {
+                                                "CRITICAL" -> androidx.compose.material3.MaterialTheme.colorScheme.errorContainer
+                                                "HIGH" -> androidx.compose.material3.MaterialTheme.colorScheme.tertiaryContainer
+                                                "MEDIUM" -> androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
+                                                "LOW" -> androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                                                else -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+                                            }
+                                        )
+                                    ) {
+                                        Text("${item.priority.name} / ${item.needWant.name}", fontSize = 10.sp)
+                                    }
+                                }
+                                androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text("${item.plannedQuantity} × ₹${item.unitPrice} = ₹${item.plannedQuantity * item.unitPrice}", fontSize = 12.sp)
+                                    if (planOutput.perItemReasons.containsKey(item.requirementId)) {
+                                        Text(planOutput.perItemReasons[item.requirementId]!!, fontSize = 10.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Explanation
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+                )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Why this plan?", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
+                    Text(planOutput.explanation, fontSize = 12.sp)
+                }
+            }
+
+            // Action Buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SecondaryButton("📋 Compare All") {
+                    // TODO: Navigate to comparison view
+                }
+                PrimaryButton("✓ Confirm Purchase") {
+                    navController.navigate("purchase_confirmation?planType=${strategy.name}")
+                }
+            }
+        }
+    }
+}

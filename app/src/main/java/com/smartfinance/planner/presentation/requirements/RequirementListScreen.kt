@@ -1,0 +1,188 @@
+package com.smartfinance.planner.presentation.requirements
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallTopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Sort
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.compose.NavController
+import androidx.navigation.compose.navGraph
+import androidx.navigation.compose.rememberNavController
+import com.smartfinance.planner.presentation.common.composables.EmptyState
+import com.smartfinance.planner.presentation.common.composables.RequirementCard
+import com.smartfinance.planner.presentation.common.navigation.AppRoute
+import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+
+@Composable
+fun RequirementListScreen(navController: NavController, viewModel: RequirementViewModel = hiltViewModel()) {
+    val searchText by remember { mutableStateOf("") }
+    val filterExpanded by remember { mutableStateOf(false) }
+    val sortExpanded by remember { mutableStateOf(false) }
+
+    val statusFilters = listOf("All", "Planned", "Recommended", "Purchased", "Deferred", "Cancelled")
+    val sortOptions = listOf("Priority", "Name", "Price", "Category")
+
+    Scaffold(
+        topBar = {
+            SmallTopAppBar(
+                title = { Text("Requirements", fontWeight = FontWeight.Bold) },
+                colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                )
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { navController.navigate(AppRoute.RequirementDetail(0, false).toString()) },
+                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add Requirement")
+            }
+        }
+    ) { padding ->
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Search
+                OutlinedTextField(
+                    value = searchText,
+                    onValueChange = { searchText = it },
+                    label = { Text("Search requirements") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                // Filter & Sort
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ExposedDropdownMenuBox(
+                        expanded = filterExpanded,
+                        onExpandedChange = { filterExpanded = it }
+                    ) {
+                        androidx.compose.material3.TextField(
+                            value = if (viewModel.filterStatus == null) "All" else viewModel.filterStatus!!,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Filter") },
+                            trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        }
+                        DropdownMenu(
+                            expanded = filterExpanded,
+                            onDismissRequest = { filterExpanded = false }
+                        ) {
+                            statusFilters.forEach { status ->
+                                DropdownMenuItem(
+                                    text = { Text(status) },
+                                    onClick = {
+                                        viewModel.setFilter(if (status == "All") null else status)
+                                        filterExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    ExposedDropdownMenuBox(
+                        expanded = sortExpanded,
+                        onExpandedChange = { sortExpanded = it }
+                    ) {
+                        androidx.compose.material3.TextField(
+                            value = viewModel.sortBy.capitalize(),
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Sort") },
+                            trailingIcon = { Icon(Icons.Default.Sort, contentDescription = "Sort") },
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        )
+                        DropdownMenu(
+                            expanded = sortExpanded,
+                            onDismissRequest = { sortExpanded = false }
+                        ) {
+                            sortOptions.forEach { sort ->
+                                DropdownMenuItem(
+                                    text = { Text(sort) },
+                                    onClick = {
+                                        viewModel.setSort(sort.lowercase())
+                                        sortExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Requirements List
+                if (viewModel.requirements.isNotEmpty()) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                    ) {
+                        items(viewModel.requirements) { req ->
+                            RequirementCard(
+                                name = req.name,
+                                price = req.expectedPrice,
+                                quantity = req.quantity,
+                                priority = req.priority.name,
+                                needWant = req.needWant.name,
+                                status = req.status.name,
+                                onEdit = { navController.navigate(AppRoute.RequirementDetail(req.id, true).toString()) },
+                                onDelete = { viewModel.deleteRequirement(req.id) }
+                            )
+                        }
+                    }
+                } else {
+                    EmptyState(
+                        message = "No requirements found",
+                        actionText = "Add your first requirement",
+                        onAction = { navController.navigate(AppRoute.RequirementDetail(0, false).toString()) }
+                    )
+                }
+            }
+        }
+    }
+}

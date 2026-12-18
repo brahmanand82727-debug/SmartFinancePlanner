@@ -1,0 +1,100 @@
+package com.smartfinance.planner
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.getString
+import androidx.navigation.compose.rememberNavController
+import com.smartfinance.planner.presentation.common.navigation.AppRoute
+import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import com.smartfinance.planner.presentation.dashboard.DashboardScreen
+import com.smartfinance.planner.presentation.dashboard.DashboardViewModel
+import com.smartfinance.planner.presentation.onboarding.OnboardingScreen
+import com.smartfinance.planner.presentation.onboarding.OnboardingViewModel
+import com.smartfinance.planner.presentation.planner.PurchaseConfirmationScreen
+import com.smartfinance.planner.presentation.planner.PlanResultsScreen
+import com.smartfinance.planner.presentation.planner.PlannerInputsScreen
+import com.smartfinance.planner.presentation.planner.PlannerViewModel
+import com.smartfinance.planner.presentation.requirements.AddEditRequirementScreen
+import com.smartfinance.planner.presentation.requirements.RequirementListScreen
+import com.smartfinance.planner.presentation.requirements.RequirementViewModel
+import com.smartfinance.planner.presentation.history.HistoryScreen
+import com.smartfinance.planner.presentation.history.HistoryViewModel
+import com.smartfinance.planner.presentation.settings.SettingsScreen
+import com.smartfinance.planner.presentation.settings.SettingsViewModel
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
+
+class MainActivity : ComponentActivity() {
+
+    private val prefsName = "SmartFinancePrefs"
+    private val firstLaunchKey = "first_launch"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            SmartFinanceTheme {
+                val prefs = remember { getSharedPreferences(prefsName, Context.MODE_PRIVATE) }
+                val isFirstLaunch by remember { mutableStateOf(prefs.getBoolean(firstLaunchKey, true)) }
+
+                val navController = rememberNavController()
+                val startDestination = if (isFirstLaunch) AppRoute.Onboarding.toString() else AppRoute.Dashboard.toString()
+
+                NavHost(navController, startDestination = startDestination) {
+                    composable(AppRoute.Dashboard.toString()) {
+                        DashboardScreen(navController, hiltViewModel())
+                    }
+                    composable(AppRoute.Requirements.toString()) {
+                        RequirementListScreen(navController, hiltViewModel())
+                    }
+                    composable(
+                        route = "requirement_detail/{requirementId}/{isEdit}",
+                        arguments = listOf(
+                            androidx.navigation.navArgument("requirementId") { type = androidx.navigation.NavType.LongType },
+                            androidx.navigation.navArgument("isEdit") { type = androidx.navigation.NavType.BooleanType }
+                        )
+                    ) {
+                        val requirementId = getLong("requirementId")
+                        val isEdit = getBoolean("isEdit")
+                        AddEditRequirementScreen(navController, hiltViewModel(), requirementId, isEdit)
+                    }
+                    composable(AppRoute.PlannerInputs.toString()) {
+                        PlannerInputsScreen(navController, hiltViewModel())
+                    }
+                    composable(
+                        route = "plan_results",
+                        arguments = listOf(androidx.navigation.navArgument("planType") { type = androidx.navigation.NavType.StringType })
+                    ) {
+                        PlanResultsScreen(navController, hiltViewModel())
+                    }
+                    composable(
+                        route = "purchase_confirmation",
+                        arguments = listOf(androidx.navigation.navArgument("planType") { type = androidx.navigation.NavType.StringType })
+                    ) {
+                        PurchaseConfirmationScreen(navController, hiltViewModel())
+                    }
+                    composable(AppRoute.History.toString()) {
+                        HistoryScreen(navController, hiltViewModel())
+                    }
+                    composable(AppRoute.Settings.toString()) {
+                        SettingsScreen(navController, hiltViewModel())
+                    }
+                    composable(AppRoute.Onboarding.toString()) {
+                        OnboardingScreen(navController, hiltViewModel())
+                    }
+                }
+            }
+        }
+    }
+}
