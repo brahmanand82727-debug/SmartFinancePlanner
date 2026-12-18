@@ -71,12 +71,12 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { navController.navigate(AppRoute.RequirementDetail(0, false).toString()) },
-                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Requirement")
-            }
+        FloatingActionButton(
+            onClick = { navController.navigate(AppRoute.RequirementDetail(0, false).toString()) },
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Add Requirement")
+        }
         }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
@@ -89,7 +89,7 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                     value = searchText,
                     onValueChange = { searchText = it },
                     label = { Text("Search requirements") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -108,9 +108,9 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                             onValueChange = {},
                             readOnly = true,
                             label = { Text("Filter") },
-                            trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
+                            trailingIcon = { Icon(Icons.Filled.FilterList, contentDescription = "Filter") },
                             modifier = Modifier.fillMaxWidth().weight(1f)
-                        }
+                        )
                         DropdownMenu(
                             expanded = filterExpanded,
                             onDismissRequest = { filterExpanded = false }
@@ -135,7 +135,7 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                             onValueChange = {},
                             readOnly = true,
                             label = { Text("Sort") },
-                            trailingIcon = { Icon(Icons.Default.Sort, contentDescription = "Sort") },
+                            trailingIcon = { Icon(Icons.Filled.Sort, contentDescription = "Sort") },
                             modifier = Modifier.fillMaxWidth().weight(1f)
                         )
                         DropdownMenu(

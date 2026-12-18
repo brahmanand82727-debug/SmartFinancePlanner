@@ -13,6 +13,7 @@ data class PlanOutput(
 
 data class SelectedItem(
     val requirementId: Long,
+    val name: String,
     val plannedQuantity: Int,
     val unitPrice: Int,
     val priority: Priority,

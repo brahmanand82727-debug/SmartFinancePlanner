@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallTopAppBar
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -79,7 +80,7 @@ fun AddEditRequirementScreen(
         }
     }
 
-    val canSave = name.isNotBlank() && price.toDoubleOrNull() != null && price.toDouble()! > 0 && quantity.toIntOrNull() != null && quantity.toInt()! >= 1
+    val canSave = name.isNotBlank() && price.toDoubleOrNull() != null && price.toDouble() > 0 && quantity.toIntOrNull() != null && quantity.toInt() >= 1
 
     Scaffold(
         topBar = {
@@ -87,7 +88,7 @@ fun AddEditRequirementScreen(
                 title = { Text(if (isEdit) "Edit Requirement" else "Add New Requirement", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
@@ -124,7 +125,7 @@ fun AddEditRequirementScreen(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Category *") },
-                        trailingIcon = { Icon(Icons.Default.ArrowBack, contentDescription = "Expand") },
+                        trailingIcon = { Icon(Icons.Filled.ExpandMore, contentDescription = "Expand") },
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     )
                     DropdownMenu(expanded = catExpanded, onDismissRequest = { catExpanded = false }) {
@@ -142,7 +143,7 @@ fun AddEditRequirementScreen(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Priority *") },
-                        trailingIcon = { Icon(Icons.Default.ArrowBack, contentDescription = "Expand") },
+                        trailingIcon = { Icon(Icons.Filled.ExpandMore, contentDescription = "Expand") },
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     )
                     DropdownMenu(expanded = priExpanded, onDismissRequest = { priExpanded = false }) {
@@ -166,7 +167,7 @@ fun AddEditRequirementScreen(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Need/Want *") },
-                        trailingIcon = { Icon(Icons.Default.ArrowBack, contentDescription = "Expand") },
+                        trailingIcon = { Icon(Icons.Filled.ExpandMore, contentDescription = "Expand") },
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     )
                     DropdownMenu(expanded = nwExpanded, onDismissRequest = { nwExpanded = false }) {

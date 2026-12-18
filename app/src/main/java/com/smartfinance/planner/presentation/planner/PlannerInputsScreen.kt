@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Scaffold
@@ -50,7 +52,7 @@ fun PlannerInputsScreen(
                 title = { Text("Purchase Planner", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
@@ -82,7 +84,7 @@ fun PlannerInputsScreen(
                         onValueChange = { budgetText = it },
                         label = { Text("Budget for this plan (₹)") },
                         singleLine = true,
-                        keyboardOptions = androidx.compose.ui.text.input.KeyboardType.Number,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -99,7 +101,7 @@ fun PlannerInputsScreen(
                     strategy = PlanStrategy.PRIORITY_FIRST,
                     selected = selectedStrategy == PlanStrategy.PRIORITY_FIRST,
                     onClick = { selectedStrategy = PlanStrategy.PRIORITY_FIRST },
-                    icon = Icons.Default.Psychology,
+                    icon = Icons.Filled.Psychology,
                     title = "Priority-First",
                     description = "Maximize importance score"
                 )
@@ -107,7 +109,7 @@ fun PlannerInputsScreen(
                     strategy = PlanStrategy.MAX_ITEMS,
                     selected = selectedStrategy == PlanStrategy.MAX_ITEMS,
                     onClick = { selectedStrategy = PlanStrategy.MAX_ITEMS },
-                    icon = Icons.Default.FormatListNumbered,
+                    icon = Icons.Filled.FormatListNumbered,
                     title = "Max Items",
                     description = "Fit the most items"
                 )
@@ -115,7 +117,7 @@ fun PlannerInputsScreen(
                     strategy = PlanStrategy.BALANCED,
                     selected = selectedStrategy == PlanStrategy.BALANCED,
                     onClick = { selectedStrategy = PlanStrategy.BALANCED },
-                    icon = Icons.Default.Balance,
+                    icon = Icons.Filled.Balance,
                     title = "Balanced",
                     description = "Importance + affordability",
                     recommended = true
@@ -146,7 +148,7 @@ fun StrategyOption(
     strategy: PlanStrategy,
     selected: Boolean,
     onClick: () -> Unit,
-    icon: androidx.compose.material.icons.filled.Home,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     description: String,
     recommended: Boolean = false

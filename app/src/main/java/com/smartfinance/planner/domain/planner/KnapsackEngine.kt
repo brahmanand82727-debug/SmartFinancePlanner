@@ -136,7 +136,7 @@ class KnapsackEngine {
         if (a.value != b.value) return a.value > b.value
         if (a.cost != b.cost) return a.cost < b.cost
         if (a.needCount != b.needCount) return a.needCount > b.needCount
-        if (a.itemCount != b.itemCount) return a.itemCount > a.itemCount
+        if (a.itemCount != b.itemCount) return a.itemCount > b.itemCount
         return a.maxItemId < b.maxItemId
     }
 
@@ -222,6 +222,7 @@ class KnapsackEngine {
                 val item = input.items[i - 1]
                 selectedItems.add(SelectedItem(
                     requirementId = item.id,
+                    name = item.name,
                     plannedQuantity = qty,
                     unitPrice = item.unitPrice,
                     priority = item.priority,

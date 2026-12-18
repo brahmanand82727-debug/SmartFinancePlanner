@@ -30,7 +30,10 @@ import androidx.compose.material3.SmallTopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filedownload
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -100,7 +103,7 @@ fun HistoryScreen(
                         label = { Text("Type") },
                         trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
                         modifier = Modifier.fillMaxWidth().weight(1f)
-                    }
+                    )
                 }
             }
 
@@ -109,9 +112,9 @@ fun HistoryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SummaryCard("Income", "₹${viewModel.totalIncome / 100}", androidx.compose.material3.MaterialTheme.colorScheme.secondary, Icons.Default.ArrowDownward)
-                SummaryCard("Expense", "₹${viewModel.totalExpense / 100}", androidx.compose.material3.MaterialTheme.colorScheme.error, Icons.Default.ArrowUpward)
-                SummaryCard("Net", "₹${viewModel.net / 100}", androidx.compose.material3.MaterialTheme.colorScheme.primary, Icons.Default.AccountBalance)
+                SummaryCard("Income", "₹${viewModel.totalIncome / 100}", androidx.compose.material3.MaterialTheme.colorScheme.secondary, Icons.Filled.ArrowDownward)
+                SummaryCard("Expense", "₹${viewModel.totalExpense / 100}", androidx.compose.material3.MaterialTheme.colorScheme.error, Icons.Filled.ArrowUpward)
+                SummaryCard("Net", "₹${viewModel.net / 100}", androidx.compose.material3.MaterialTheme.colorScheme.primary, Icons.Filled.AccountBalance)
             }
 
             // Export Buttons
@@ -177,7 +180,7 @@ fun HistoryScreen(
 }
 
 @Composable
-fun SummaryCard(label: String, value: String, color: androidx.compose.ui.graphics.Color, icon: androidx.compose.material.icons.filled.Home) {
+fun SummaryCard(label: String, value: String, color: androidx.compose.ui.graphics.Color, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Card(
         modifier = Modifier
             .fillMaxWidth()

@@ -27,7 +27,7 @@ import androidx.compose.material3.SmallTopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filedownload
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
@@ -66,12 +66,12 @@ fun SettingsScreen(
                 SettingsRow(
                     label = "Currency",
                     value = "INR (₹)",
-                    icon = Icons.Default.ArrowBack
+                    icon = Icons.Filled.ArrowBack
                 ) { /* TODO */ }
                 SettingsRow(
                     label = "Dark Theme",
                     value = "",
-                    icon = if (viewModel.isDarkTheme) Icons.Default.DarkMode else Icons.Default.LightMode
+                    icon = if (viewModel.isDarkTheme) Icons.Filled.DarkMode else Icons.Filled.LightMode
                 ) {
                     Switch(
                         checked = viewModel.isDarkTheme,
@@ -86,10 +86,10 @@ fun SettingsScreen(
 
             // Data Section
             SettingsSection("Data") {
-                SettingsActionRow("📤 Export JSON", icon = Icons.Default.FileDownload) { /* TODO */ }
-                SettingsActionRow("📊 Export CSV", icon = Icons.Default.FileDownload) { /* TODO */ }
-                SettingsActionRow("📥 Import JSON", icon = Icons.Default.Upload) { /* TODO */ }
-                SettingsActionRow("🗑 Delete All Data", icon = Icons.Default.Delete, destructive = true) {
+                SettingsActionRow("📤 Export JSON", icon = Icons.Filled.FileDownload) { /* TODO */ }
+                SettingsActionRow("📊 Export CSV", icon = Icons.Filled.FileDownload) { /* TODO */ }
+                SettingsActionRow("📥 Import JSON", icon = Icons.Filled.Upload) { /* TODO */ }
+                SettingsActionRow("🗑 Delete All Data", icon = Icons.Filled.Delete, destructive = true) {
                     showDeleteConfirm = true
                 }
             }
@@ -119,8 +119,8 @@ fun SettingsScreen(
                     label = "Version",
                     value = "1.0"
                 ) {}
-                SettingsActionRow("Licenses", icon = Icons.Default.Info) { /* TODO */ }
-                SettingsActionRow("Privacy Policy", icon = Icons.Default.Info) { /* TODO */ }
+                SettingsActionRow("Licenses", icon = Icons.Filled.Info) { /* TODO */ }
+                SettingsActionRow("Privacy Policy", icon = Icons.Filled.Info) { /* TODO */ }
             }
 
             // Delete Confirmation Dialog
@@ -170,7 +170,7 @@ fun SettingsSection(title: String, content: @Composable () -> Unit) {
 fun SettingsRow(
     label: String,
     value: String,
-    icon: androidx.compose.material.icons.filled.Home? = null,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     valueColor: androidx.compose.ui.graphics.Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
     action: () -> Unit = {}
 ) {
@@ -178,7 +178,7 @@ fun SettingsRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .then(if (action != {}) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().background(androidx.compose.material3.MaterialTheme.colorScheme.surface).then(androidx.compose.foundation.background(androidx.compose.material3.MaterialTheme.colorScheme.surface))) else Modifier)
+            .then(if (action != {}) androidx.compose.foundation.background(androidx.compose.material3.MaterialTheme.colorScheme.surface) else Modifier)
     ) {
         icon?.let { Icon(it, contentDescription = "", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant) }
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
@@ -186,26 +186,24 @@ fun SettingsRow(
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
         Text(text = value, fontSize = 14.sp, color = valueColor)
         if (action != {}) {
-            Icon(Icons.Default.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Filled.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
-fun SettingsActionRow(label: String, icon: androidx.compose.material.icons.filled.Home? = null, destructive: Boolean = false, action: () -> Unit) {
+fun SettingsActionRow(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, destructive: Boolean = false, action: () -> Unit) {
     val color = if (destructive) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .fillMaxWidth()
             .then(androidx.compose.foundation.background(androidx.compose.material3.MaterialTheme.colorScheme.surface))
-            .then(androidx.compose.material.RippleTheme::class)
     ) {
         icon?.let { Icon(it, contentDescription = "", tint = color) }
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
         Text(text = label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = color)
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
-        Icon(Icons.Default.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Filled.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
