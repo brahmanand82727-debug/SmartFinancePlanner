@@ -8,9 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.smartfinance.planner.core.Result
 import com.smartfinance.planner.domain.planner.model.PlanOutput
 import com.smartfinance.planner.domain.planner.model.PlanStrategy
+import com.smartfinance.planner.domain.planner.model.SelectedItemQty
 import com.smartfinance.planner.domain.planner.usecase.GeneratePlanUseCase
 import com.smartfinance.planner.domain.planner.usecase.ConfirmPurchaseUseCase
-import com.smartfinance.planner.domain.planner.usecase.SelectedItemQty
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,11 +21,11 @@ class PlannerViewModel @Inject constructor(
     private val confirmPurchase: ConfirmPurchaseUseCase
 ) : ViewModel() {
 
-    enum class UiState {
-        Loading,
-        Content(PlanOutput),
-        Confirming,
-        Error(String)
+    sealed interface UiState {
+        object Loading : UiState
+        data class Content(val planOutput: PlanOutput) : UiState
+        object Confirming : UiState
+        data class Error(val message: String) : UiState
     }
 
     var uiState by mutableStateOf<UiState>(UiState.Loading)

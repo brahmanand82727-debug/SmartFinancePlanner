@@ -1,14 +1,15 @@
 package com.smartfinance.planner.domain.planner.usecase
 
-import com.smartfinance.planner.domain.common.model.PlanOutput
 import com.smartfinance.planner.domain.planner.KnapsackEngine
 import com.smartfinance.planner.domain.planner.model.PlanInput
+import com.smartfinance.planner.domain.planner.model.PlanItem
+import com.smartfinance.planner.domain.planner.model.PlanOutput
 import com.smartfinance.planner.domain.planner.model.PlanStrategy
 import com.smartfinance.planner.domain.common.repository.RequirementRepository
 import com.smartfinance.planner.domain.common.repository.BalanceRepository
 import com.smartfinance.planner.domain.requirements.model.Requirement
-import com.smartfinance.planner.domain.requirements.model.RequirementStatus
 import com.smartfinance.planner.domain.balance.model.Balance
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,10 +24,10 @@ class GeneratePlanUseCase @Inject constructor(
         val balance = balanceRepo.getBalance()
         val usableBalance = (overrideBalance ?: balance.currentAmount) / 100 // paise to rupees
 
-        val activeReqs = requirementRepo.observePlannable().firstOrNull() ?: emptyList()
+        val activeReqs = requirementRepo.observePlannable().first()
 
         val items = activeReqs.map { req ->
-            PlanInput.PlanItem(
+            PlanItem(
                 id = req.id,
                 name = req.name,
                 unitPrice = (req.expectedPrice / 100).toInt(), // paise to rupees

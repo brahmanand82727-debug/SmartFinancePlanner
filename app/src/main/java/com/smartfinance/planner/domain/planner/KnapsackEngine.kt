@@ -4,9 +4,11 @@ import com.smartfinance.planner.domain.planner.model.PlanInput
 import com.smartfinance.planner.domain.planner.model.PlanOutput
 import com.smartfinance.planner.domain.planner.model.PlanStrategy
 import com.smartfinance.planner.domain.planner.model.SelectedItem
+import com.smartfinance.planner.domain.planner.model.PlanItem
+import com.smartfinance.planner.domain.requirements.model.NeedWant
+import com.smartfinance.planner.domain.requirements.model.Priority
 import com.smartfinance.planner.domain.requirements.model.RequirementStatus
-import com.smartfinance.planner.data.local.entity.NeedWant
-import com.smartfinance.planner.data.local.entity.Priority
+import kotlin.math.min
 
 /**
  * Bounded Knapsack DP solver.
@@ -28,6 +30,14 @@ class KnapsackEngine {
         NeedWant.WANT to 10
     )
 
+    private data class State(
+        val value: Int,
+        val cost: Int,
+        val needCount: Int,
+        val itemCount: Int,
+        val maxItemId: Long
+    )
+
     private fun affordabilityScore(unitPriceInRupees: Int): Int = min(1500, 1_500_000 / unitPriceInRupees)
 
     fun solve(input: PlanInput): PlanOutput {
@@ -47,13 +57,6 @@ class KnapsackEngine {
 
         // DP arrays: dp[b] = State for budget b
         // State stores value (×10), cost, needCount, itemCount, maxItemId for tie-breaking
-        data class State(
-            val value: Int,
-            val cost: Int,
-            val needCount: Int,
-            val itemCount: Int,
-            val maxItemId: Long
-        )
 
         val dp = Array<State>(budget + 1) {
             State(Int.MIN_VALUE, 0, 0, 0, Long.MAX_VALUE)
@@ -140,7 +143,7 @@ class KnapsackEngine {
         return a.maxItemId < b.maxItemId
     }
 
-    private fun computeValuePerUnit(item: PlanInput.PlanItem, strategy: PlanStrategy): Int = when (strategy) {
+    private fun computeValuePerUnit(item: PlanItem, strategy: PlanStrategy): Int = when (strategy) {
         PlanStrategy.PRIORITY_FIRST -> {
             PRIORITY_WEIGHTS[item.priority]!! * NEED_MULTIPLIER[item.needWant]!!
         }
@@ -156,7 +159,7 @@ class KnapsackEngine {
         input: PlanInput,
         budget: Int,
         bestB: Int,
-        dp: Array<PlanOutput.State>
+        dp: Array<State>
     ): PlanOutput {
         // Since we don't have full selection tracking, we'll do a second pass
         // that actually tracks which items were selected at each budget for each item

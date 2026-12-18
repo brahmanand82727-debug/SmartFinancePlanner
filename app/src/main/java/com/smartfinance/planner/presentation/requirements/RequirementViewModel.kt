@@ -34,9 +34,9 @@ class RequirementViewModel @Inject constructor(
     fun loadRequirements() {
         viewModelScope.launch {
             val allReqs = requirementRepo.observeAll().first()
-            val filtered = when (filterStatus) {
+            val filtered = when (val status = filterStatus) {
                 null -> allReqs
-                else -> allReqs.filter { it.status.name == filterStatus.uppercase() }
+                else -> allReqs.filter { it.status.name == status.uppercase() }
             }
             val sorted = when (sortBy) {
                 "name" -> filtered.sortedBy { it.name }
@@ -58,7 +58,14 @@ class RequirementViewModel @Inject constructor(
         loadRequirements()
     }
 
-    suspend fun addRequirement(requirement: Requirement): Result<Long> = requirementRepo.insert(requirement)
+    suspend fun addRequirement(requirement: Requirement): Result<Long> {
+        return try {
+            val id = requirementRepo.insert(requirement)
+            Result.Success(id)
+        } catch (e: Exception) {
+            Result.Failure(e.message ?: "Failed to add requirement")
+        }
+    }
 
     suspend fun updateRequirement(requirement: Requirement): Result<Unit> {
         requirementRepo.update(requirement)

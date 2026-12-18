@@ -38,4 +38,10 @@ class BalanceRepositoryImpl @Inject constructor(
     }
 
     override suspend fun computeLedgerBalance(): Long = balanceDao.computeLedgerBalance()
+
+    override fun observeAllTransactions(): Flow<List<Transaction>> = transactionDao.observeAllTransactions()
+        .map { it.map { it.toDomain() } }
+
+    override fun observeTransactionsInRange(start: Long, end: Long): Flow<List<Transaction>> = transactionDao.observeTransactionsInRange(start, end)
+        .map { it.map { it.toDomain() } }
 }

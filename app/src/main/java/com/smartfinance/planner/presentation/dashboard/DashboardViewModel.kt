@@ -10,10 +10,8 @@ import com.smartfinance.planner.domain.common.repository.BalanceRepository
 import com.smartfinance.planner.domain.common.repository.RequirementRepository
 import com.smartfinance.planner.domain.requirements.model.Requirement
 import com.smartfinance.planner.domain.requirements.model.RequirementStatus
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
 

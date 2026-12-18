@@ -50,7 +50,8 @@ class HistoryViewModel @Inject constructor(
                 transactions = transactions.filter { it.category == filterCategory }
             }
             if (filterType != null) {
-                transactions = transactions.filter { it.type.name == filterType.uppercase() }
+                val fType = filterType!!
+                transactions = transactions.filter { it.type.name == fType.uppercase() }
             }
         }
     }

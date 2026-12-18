@@ -12,9 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.getString
 import androidx.navigation.compose.rememberNavController
 import com.smartfinance.planner.presentation.common.navigation.AppRoute
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
@@ -61,12 +61,12 @@ class MainActivity : ComponentActivity() {
                     composable(
                         route = "requirement_detail/{requirementId}/{isEdit}",
                         arguments = listOf(
-                            androidx.navigation.navArgument("requirementId") { type = androidx.navigation.NavType.LongType },
-                            androidx.navigation.navArgument("isEdit") { type = androidx.navigation.NavType.BooleanType }
+                            androidx.navigation.navArgument("requirementId") { type = NavType.LongType },
+                            androidx.navigation.navArgument("isEdit") { type = NavType.BoolType }
                         )
-                    ) {
-                        val requirementId = getLong("requirementId")
-                        val isEdit = getBoolean("isEdit")
+                    ) { backStackEntry ->
+                        val requirementId = backStackEntry.arguments?.getLong("requirementId") ?: 0L
+                        val isEdit = backStackEntry.arguments?.getBoolean("isEdit") ?: false
                         AddEditRequirementScreen(navController, hiltViewModel(), requirementId, isEdit)
                     }
                     composable(AppRoute.PlannerInputs.toString()) {
@@ -74,14 +74,14 @@ class MainActivity : ComponentActivity() {
                     }
                     composable(
                         route = "plan_results",
-                        arguments = listOf(androidx.navigation.navArgument("planType") { type = androidx.navigation.NavType.StringType })
-                    ) {
+                        arguments = listOf(androidx.navigation.navArgument("planType") { type = NavType.StringType })
+                    ) { backStackEntry ->
                         PlanResultsScreen(navController, hiltViewModel())
                     }
                     composable(
                         route = "purchase_confirmation",
-                        arguments = listOf(androidx.navigation.navArgument("planType") { type = androidx.navigation.NavType.StringType })
-                    ) {
+                        arguments = listOf(androidx.navigation.navArgument("planType") { type = NavType.StringType })
+                    ) { backStackEntry ->
                         PurchaseConfirmationScreen(navController, hiltViewModel())
                     }
                     composable(AppRoute.History.toString()) {
