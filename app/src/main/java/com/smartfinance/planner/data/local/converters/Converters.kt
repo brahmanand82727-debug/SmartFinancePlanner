@@ -41,12 +41,6 @@ class Converters {
     fun toPlanType(name: String): PlanType = PlanType.valueOf(name)
 
     @TypeConverter
-    fun fromTimestamp(ts: Long): Long = ts
-
-    @TypeConverter
-    fun toTimestamp(ts: Long): Long = ts
-
-    @TypeConverter
     fun fromSelectedItemQtyList(list: List<SelectedItemQty>): String = gson.toJson(list)
 
     @TypeConverter
