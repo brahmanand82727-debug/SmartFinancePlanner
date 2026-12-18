@@ -3,6 +3,7 @@ package com.smartfinance.planner.data.repository
 import com.smartfinance.planner.data.local.dao.RequirementDao
 import com.smartfinance.planner.data.local.entity.RequirementEntity
 import com.smartfinance.planner.data.model.toDomain
+import com.smartfinance.planner.data.model.toEntity
 import com.smartfinance.planner.domain.common.repository.RequirementRepository
 import com.smartfinance.planner.domain.requirements.model.Requirement
 import kotlinx.coroutines.flow.Flow

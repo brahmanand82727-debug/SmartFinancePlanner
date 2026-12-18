@@ -6,7 +6,7 @@ sealed interface Result<out T> {
 }
 
 sealed interface Resource<out T> {
-    data class Loading() : Resource<Nothing>
+    data class Loading(val dummy: Unit = Unit) : Resource<Nothing>
     data class Success<out T>(val data: T) : Resource<T>
     data class Error(val message: String) : Resource<Nothing>
 }

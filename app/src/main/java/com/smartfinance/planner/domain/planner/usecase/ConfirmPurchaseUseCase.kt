@@ -6,18 +6,12 @@ import com.smartfinance.planner.domain.common.repository.BalanceRepository
 import com.smartfinance.planner.domain.common.repository.Transaction
 import com.smartfinance.planner.domain.planner.model.PlanStrategy
 import com.smartfinance.planner.domain.planner.model.SelectedItem
+import com.smartfinance.planner.domain.planner.model.SelectedItemQty
 import com.smartfinance.planner.domain.requirements.model.RequirementStatus
 import com.smartfinance.planner.domain.requirements.model.Requirement
 import com.smartfinance.planner.data.local.entity.TransactionType
 import javax.inject.Inject
 import javax.inject.Singleton
-
-data class SelectedItemQty(
-    val requirementId: Long,
-    val plannedQuantity: Int,
-    val actualQuantity: Int,
-    val unitPrice: Int
-)
 
 @Singleton
 class ConfirmPurchaseUseCase @Inject constructor(

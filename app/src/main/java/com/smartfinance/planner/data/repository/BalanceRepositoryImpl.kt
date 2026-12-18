@@ -5,6 +5,7 @@ import com.smartfinance.planner.data.local.dao.TransactionDao
 import com.smartfinance.planner.data.local.entity.BalanceEntity
 import com.smartfinance.planner.data.local.entity.TransactionEntity
 import com.smartfinance.planner.data.model.toDomain
+import com.smartfinance.planner.data.model.toEntity
 import com.smartfinance.planner.domain.balance.model.Balance
 import com.smartfinance.planner.domain.balance.model.BalanceMode
 import com.smartfinance.planner.domain.common.repository.BalanceRepository

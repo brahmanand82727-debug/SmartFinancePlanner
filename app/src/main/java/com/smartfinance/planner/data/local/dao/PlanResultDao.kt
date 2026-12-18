@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.smartfinance.planner.data.local.entity.PlanResultEntity
-import com.smartfinance.planner.data.local.entity.PlanType
+import com.smartfinance.planner.domain.planner.model.PlanType
 import kotlinx.coroutines.flow.Flow
 
 @Dao

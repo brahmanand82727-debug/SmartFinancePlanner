@@ -1,6 +1,8 @@
 package com.smartfinance.planner.domain.planner.model
 
 import com.smartfinance.planner.domain.planner.model.PlanStrategy
+import com.smartfinance.planner.domain.requirements.model.NeedWant
+import com.smartfinance.planner.domain.requirements.model.Priority
 
 data class PlanOutput(
     val strategy: PlanStrategy,

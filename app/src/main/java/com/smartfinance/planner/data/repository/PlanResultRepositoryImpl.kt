@@ -3,6 +3,7 @@ package com.smartfinance.planner.data.repository
 import com.smartfinance.planner.data.local.dao.PlanResultDao
 import com.smartfinance.planner.data.local.entity.PlanResultEntity
 import com.smartfinance.planner.data.model.toDomain
+import com.smartfinance.planner.data.model.toEntity
 import com.smartfinance.planner.domain.common.repository.PlanResultRepository
 import com.smartfinance.planner.domain.planner.model.PlanResult
 import com.smartfinance.planner.domain.planner.model.PlanType

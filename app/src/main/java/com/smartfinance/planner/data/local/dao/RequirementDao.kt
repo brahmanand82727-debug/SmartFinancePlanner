@@ -6,7 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.smartfinance.planner.data.local.entity.RequirementEntity
-import com.smartfinance.planner.data.local.entity.RequirementStatus
+import com.smartfinance.planner.domain.requirements.model.RequirementStatus
 import kotlinx.coroutines.flow.Flow
 
 @Dao

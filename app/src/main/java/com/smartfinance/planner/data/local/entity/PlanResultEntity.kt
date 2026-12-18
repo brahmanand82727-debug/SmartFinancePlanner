@@ -3,6 +3,7 @@ package com.smartfinance.planner.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.Index
+import com.smartfinance.planner.domain.planner.model.PlanType
 
 @Entity(
     tableName = "plan_results",
@@ -18,5 +19,3 @@ data class PlanResultEntity(
     val explanation: String,
     val createdAt: Long = System.currentTimeMillis()
 )
-
-enum class PlanType { PRIORITY_FIRST, MAX_ITEMS, BALANCED }

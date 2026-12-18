@@ -3,6 +3,9 @@ package com.smartfinance.planner.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.Index
+import com.smartfinance.planner.domain.requirements.model.NeedWant
+import com.smartfinance.planner.domain.requirements.model.Priority
+import com.smartfinance.planner.domain.requirements.model.RequirementStatus
 
 @Entity(
     tableName = "requirements",
@@ -28,7 +31,3 @@ data class RequirementEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
-
-enum class Priority { CRITICAL, HIGH, MEDIUM, LOW }
-enum class NeedWant { NEED, WANT }
-enum class RequirementStatus { PLANNED, RECOMMENDED, PURCHASED, DEFERRED, CANCELLED }

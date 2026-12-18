@@ -1,8 +1,8 @@
 package com.smartfinance.planner.domain.requirements.model
 
-import com.smartfinance.planner.data.local.entity.NeedWant
-import com.smartfinance.planner.data.local.entity.Priority
-import com.smartfinance.planner.data.local.entity.RequirementStatus
+import com.smartfinance.planner.domain.requirements.model.NeedWant
+import com.smartfinance.planner.domain.requirements.model.Priority
+import com.smartfinance.planner.domain.requirements.model.RequirementStatus
 
 data class Requirement(
     val id: Long = 0,

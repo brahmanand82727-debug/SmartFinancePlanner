@@ -3,7 +3,12 @@ package com.smartfinance.planner.data.local.converters
 import androidx.room.TypeConverter
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import com.smartfinance.planner.data.local.entity.*
+import com.smartfinance.planner.data.local.entity.TransactionType
+import com.smartfinance.planner.domain.planner.model.SelectedItemQty
+import com.smartfinance.planner.domain.requirements.model.NeedWant
+import com.smartfinance.planner.domain.requirements.model.Priority
+import com.smartfinance.planner.domain.requirements.model.RequirementStatus
+import com.smartfinance.planner.domain.planner.model.PlanType
 import java.lang.reflect.Type
 
 class Converters {
@@ -46,9 +51,4 @@ class Converters {
     @TypeConverter
     fun toSelectedItemQtyList(json: String): List<SelectedItemQty> =
         gson.fromJson(json, itemQtyListType)
-
-    data class SelectedItemQty(
-        val requirementId: Long,
-        val plannedQuantity: Int
-    )
 }
