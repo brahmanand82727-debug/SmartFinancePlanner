@@ -47,6 +47,19 @@ import kotlin.OptIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.smartfinance.planner.domain.backup.ImportMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,8 +68,116 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showCsvModeDialog by remember { mutableStateOf(false) }
+    var showImportModeDialog by remember { mutableStateOf(false) }
+    var pendingImportJson by remember { mutableStateOf<String?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    /**
+     * Shared SAF export runner enforcing all 5 rules for every export launcher:
+     *  1. uri == null (cancel) -> no-op, no message.
+     *  2. Routes reporting through ViewModel reportExportSuccess/reportExportError (encapsulated state).
+     *  3. BOTH content generation and openOutputStream+write run inside withContext(Dispatchers.IO), UTF-8 explicit.
+     *  4. Any failure (generator Failure, stream null, write IOException) -> NO false success; surface real error;
+     *     best-effort delete the partial/empty destination SAF file on Dispatchers.IO.
+     *  5. importLauncher/dialogs untouched.
+     */
+    suspend fun runExport(
+        uri: android.net.Uri,
+        generate: suspend () -> com.smartfinance.planner.core.Result<String>,
+        onSuccessMessage: String
+    ) {
+        val res = withContext(Dispatchers.IO) {
+            try {
+                val generated = generate()
+                if (generated is com.smartfinance.planner.core.Result.Failure) {
+                    return@withContext com.smartfinance.planner.core.Result.Failure(generated.error)
+                }
+                val text = (generated as com.smartfinance.planner.core.Result.Success).value
+                val out = context.contentResolver.openOutputStream(uri)
+                if (out == null) {
+                    return@withContext com.smartfinance.planner.core.Result.Failure("Export failed: could not open output stream")
+                }
+                out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                com.smartfinance.planner.core.Result.Success(onSuccessMessage)
+            } catch (e: Exception) {
+                com.smartfinance.planner.core.Result.Failure("Export failed: ${e.message}")
+            }
+        }
+        if (res is com.smartfinance.planner.core.Result.Success) {
+            viewModel.reportExportSuccess(res.value)
+        } else {
+            val err = (res as com.smartfinance.planner.core.Result.Failure).error
+            // best-effort cleanup of partial/empty destination SAF file (never mask original error)
+            withContext(Dispatchers.IO) {
+                runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
+            }
+            viewModel.reportExportError(err)
+        }
+    }
+
+    val jsonExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            runExport(
+                uri = uri,
+                generate = { viewModel.generateJsonBackup() },
+                onSuccessMessage = "Exported JSON backup"
+            )
+        }
+    }
+    val reqCsvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) scope.launch {
+            runExport(
+                uri = uri,
+                generate = { viewModel.generateRequirementsCsv() },
+                onSuccessMessage = "Exported Requirements CSV"
+            )
+        }
+    }
+    val txCsvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) scope.launch {
+            runExport(
+                uri = uri,
+                generate = { viewModel.generateTransactionsCsv() },
+                onSuccessMessage = "Exported Transactions CSV"
+            )
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) scope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
+            }
+            if (text != null) {
+                pendingImportJson = text
+                showImportModeDialog = true
+            } else {
+                viewModel.errorMessage = "Could not read file"
+            }
+        }
+    }
+
+    fun exportJson() = jsonExportLauncher.launch("smartfinance_backup.json")
+    fun exportRequirementsCsv() = reqCsvLauncher.launch("smartfinance_requirements.csv")
+    fun exportTransactionsCsv() = txCsvLauncher.launch("smartfinance_transactions.csv")
+
+    LaunchedEffect(viewModel.statusMessage, viewModel.errorMessage) {
+        viewModel.statusMessage?.let {
+            snackbarHostState.showSnackbar(it, duration = SnackbarDuration.Short)
+            viewModel.clearMessages()
+        }
+        viewModel.errorMessage?.let {
+            snackbarHostState.showSnackbar(it, duration = SnackbarDuration.Long)
+            viewModel.clearMessages()
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Settings", fontWeight = FontWeight.Bold) },
@@ -94,9 +215,9 @@ fun SettingsScreen(
 
             // Data Section
             SettingsSection("Data") {
-                SettingsActionRow("📤 Export JSON", icon = Icons.Filled.FileDownload) { /* TODO */ }
-                SettingsActionRow("📊 Export CSV", icon = Icons.Filled.FileDownload) { /* TODO */ }
-                SettingsActionRow("📥 Import JSON", icon = Icons.Filled.Upload) { /* TODO */ }
+                SettingsActionRow("📤 Export JSON", icon = Icons.Filled.FileDownload) { exportJson() }
+                SettingsActionRow("📊 Export CSV", icon = Icons.Filled.FileDownload) { showCsvModeDialog = true }
+                SettingsActionRow("📥 Import JSON", icon = Icons.Filled.Upload) { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
                 SettingsActionRow("🗑 Delete All Data", icon = Icons.Filled.Delete, destructive = true) {
                     showDeleteConfirm = true
                 }
@@ -150,6 +271,54 @@ fun SettingsScreen(
                     },
                     title = { Text("Delete All Data?") },
                     text = { Text("This will permanently erase all your financial data, including requirements, transactions, and saved plans. This action cannot be undone.") }
+                )
+            }
+
+            // CSV export mode dialog
+            if (showCsvModeDialog) {
+                AlertDialog(
+                    onDismissRequest = { showCsvModeDialog = false },
+                    title = { Text("Export CSV") },
+                    text = { Text("Choose which dataset to export:") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showCsvModeDialog = false
+                            exportRequirementsCsv()
+                        }) { Text("Requirements CSV") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showCsvModeDialog = false }) { Text("Transactions CSV") }
+                    }
+                )
+            }
+
+            // Import mode dialog (Replace vs Merge)
+            if (showImportModeDialog) {
+                AlertDialog(
+                    onDismissRequest = { showImportModeDialog = false },
+                    title = { Text("Import JSON — choose mode") },
+                    text = {
+                        Text(
+                            "REPLACE: clears all local data and restores this backup (lossless).\n" +
+                            "MERGE: keeps existing local data; inserts imported rows with new IDs and remaps links; does not overwrite the existing balance."
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showImportModeDialog = false
+                            pendingImportJson?.let { text ->
+                                scope.launch { viewModel.importJson(text, ImportMode.REPLACE) }
+                            }
+                        }) { Text("Replace") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            showImportModeDialog = false
+                            pendingImportJson?.let { text ->
+                                scope.launch { viewModel.importJson(text, ImportMode.MERGE) }
+                            }
+                        }) { Text("Merge") }
+                    }
                 )
             }
         }

@@ -7,6 +7,8 @@ import com.smartfinance.planner.data.local.dao.TransactionDao
 import com.smartfinance.planner.data.repository.BalanceRepositoryImpl
 import com.smartfinance.planner.data.repository.PlanResultRepositoryImpl
 import com.smartfinance.planner.data.repository.RequirementRepositoryImpl
+import com.smartfinance.planner.data.export.BackupRepositoryImpl
+import com.smartfinance.planner.domain.backup.BackupRepository
 import com.smartfinance.planner.domain.common.repository.BalanceRepository
 import com.smartfinance.planner.domain.common.repository.PlanResultRepository
 import com.smartfinance.planner.domain.common.repository.RequirementRepository
@@ -38,4 +40,16 @@ object RepositoryModule {
     fun providePlanResultRepository(
         dao: PlanResultDao
     ): PlanResultRepository = PlanResultRepositoryImpl(dao)
+
+    @Provides
+    @Singleton
+    fun provideBackupRepository(
+        balanceDao: BalanceDao,
+        transactionDao: TransactionDao,
+        requirementDao: RequirementDao,
+        planResultDao: PlanResultDao,
+        transactionRunner: com.smartfinance.planner.domain.common.TransactionRunner
+    ): BackupRepository = BackupRepositoryImpl(
+        balanceDao, transactionDao, requirementDao, planResultDao, transactionRunner
+    )
 }

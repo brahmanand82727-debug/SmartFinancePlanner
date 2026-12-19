@@ -34,6 +34,7 @@ class FakeBalanceDao(
     override suspend fun updateBalance(balance: BalanceEntity) { row.value = balance }
     override suspend fun upsertBalance(balance: BalanceEntity) { row.value = balance }
     override suspend fun computeLedgerBalance(): Long = ledger()
+    override suspend fun deleteAllBalance() { row.value = null }
 }
 
 class FakeTransactionDao(private val txns: MutableStateFlow<List<TransactionEntity>>) : TransactionDao {
@@ -60,6 +61,8 @@ class FakeTransactionDao(private val txns: MutableStateFlow<List<TransactionEnti
     override suspend fun getTypeTotals(): List<TypeTotal> = emptyList()
     override suspend fun getExpenseByCategory(): List<CategoryTotal> = emptyList()
     override suspend fun getTransactionCount(): Int = txns.value.size
+    override suspend fun getAllTransactions(): List<TransactionEntity> = txns.value.sortedBy { it.id }
+    override suspend fun deleteAllTransactions() { txns.value = emptyList() }
 }
 
 class BalanceRepositoryImplTest {

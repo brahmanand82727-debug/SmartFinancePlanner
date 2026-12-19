@@ -33,4 +33,7 @@ interface BalanceDao {
            "COALESCE(SUM(CASE WHEN type = 'ADJUSTMENT' THEN amount ELSE 0 END), 0) " +
            "FROM transactions")
     suspend fun computeLedgerBalance(): Long
+
+    @Query("DELETE FROM balance")
+    suspend fun deleteAllBalance()
 }

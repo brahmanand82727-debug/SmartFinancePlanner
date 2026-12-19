@@ -46,4 +46,10 @@ interface RequirementDao {
 
     @Query("SELECT quantity - purchasedUnits FROM requirements WHERE id = :id")
     suspend fun getRemainingQuantity(id: Long): Int?
+
+    @Query("SELECT * FROM requirements ORDER BY id ASC")
+    suspend fun getAllRequirements(): List<RequirementEntity>
+
+    @Query("DELETE FROM requirements")
+    suspend fun deleteAllRequirements()
 }
