@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Chip
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 
 @Composable
 fun PrimaryButton(
@@ -39,7 +41,7 @@ fun PrimaryButton(
     enabled: Boolean = true
 ) {
     Button(
-        onClick = if (enabled) onClick else {},
+        onClick = { if (enabled) onClick() },
         modifier = modifier.fillMaxWidth(),
         enabled = enabled
     ) {
@@ -55,7 +57,7 @@ fun SecondaryButton(
     enabled: Boolean = true
 ) {
     Button(
-        onClick = if (enabled) onClick else {},
+        onClick = { if (enabled) onClick() },
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
@@ -82,12 +84,13 @@ fun InputField(
             value = value,
             onValueChange = onValueChange,
             singleLine = singleLine,
-            keyboardOptions = keyboardType,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardType),
             modifier = Modifier.fillMaxWidth()
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PriorityChip(priority: String) {
     val color = when (priority.uppercase()) {
@@ -104,17 +107,17 @@ fun PriorityChip(priority: String) {
         "LOW" -> androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer
         else -> androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Chip(
+    AssistChip(
         onClick = {},
-        colors = androidx.compose.material3.ChipDefaults.chipColors(
+        label = { Text(text = priority.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold) },
+        colors = androidx.compose.material3.AssistChipDefaults.assistChipColors(
             containerColor = color,
-            contentColor = textColor
+            labelColor = textColor
         )
-    ) {
-        Text(text = priority.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-    }
+    )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NeedWantChip(needWant: String) {
     val (color, textColor) = if (needWant.uppercase() == "NEED") {
@@ -122,17 +125,18 @@ fun NeedWantChip(needWant: String) {
     } else {
         androidx.compose.material3.MaterialTheme.colorScheme.tertiaryContainer to androidx.compose.material3.MaterialTheme.colorScheme.onTertiaryContainer
     }
-    Chip(
+    FilterChip(
+        selected = false,
         onClick = {},
-        colors = androidx.compose.material3.ChipDefaults.chipColors(
+        label = { Text(text = needWant.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold) },
+        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
             containerColor = color,
-            contentColor = textColor
+            labelColor = textColor
         )
-    ) {
-        Text(text = needWant.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-    }
+    )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatusChip(status: String) {
     val (color, textColor) = when (status.uppercase()) {
@@ -143,15 +147,14 @@ fun StatusChip(status: String) {
         "CANCELLED" -> androidx.compose.material3.MaterialTheme.colorScheme.errorContainer to androidx.compose.material3.MaterialTheme.colorScheme.onErrorContainer
         else -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest to androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Chip(
+    SuggestionChip(
         onClick = {},
-        colors = androidx.compose.material3.ChipDefaults.chipColors(
+        label = { Text(text = status.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Medium) },
+        colors = androidx.compose.material3.SuggestionChipDefaults.suggestionChipColors(
             containerColor = color,
-            contentColor = textColor
+            labelColor = textColor
         )
-    ) {
-        Text(text = status.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Medium)
-    }
+    )
 }
 
 @Composable
@@ -267,7 +270,7 @@ fun PlanItemRow(
                     label = { Text("Bought qty", fontSize = 10.sp) },
                     modifier = Modifier.width(80.dp),
                     singleLine = true,
-                    keyboardOptions = androidx.compose.ui.text.input.KeyboardType.Number
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
                 )
                 androidx.compose.material3.OutlinedTextField(
                     value = unitPrice.toString(),
@@ -275,7 +278,7 @@ fun PlanItemRow(
                     label = { Text("Actual ₹/unit", fontSize = 10.sp) },
                     modifier = Modifier.width(100.dp),
                     singleLine = true,
-                    keyboardOptions = androidx.compose.ui.text.input.KeyboardType.Number
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
                 )
                 Text(text = "Planned: $plannedQty", fontSize = 10.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
             }

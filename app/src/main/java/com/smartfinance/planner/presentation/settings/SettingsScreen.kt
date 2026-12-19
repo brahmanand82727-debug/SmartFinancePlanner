@@ -1,6 +1,8 @@
+import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,10 +14,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallTopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -33,25 +36,32 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Info
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.NavController
+import androidx.navigation.NavController
+import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.composables.SecondaryButton
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     navController: NavController,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
-    val showDeleteConfirm by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            TopAppBar(
                 title = { Text("Settings", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        androidx.compose.material3.Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -76,10 +86,7 @@ fun SettingsScreen(
                     Switch(
                         checked = viewModel.isDarkTheme,
                         onCheckedChange = { viewModel.toggleTheme() },
-                        colors = androidx.compose.material3.SwitchDefaults.colors(
-                            thumbColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                            trackColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
-                        )
+                        colors = androidx.compose.material3.SwitchDefaults.colors()
                     )
                 }
             }
@@ -125,18 +132,18 @@ fun SettingsScreen(
 
             // Delete Confirmation Dialog
             if (showDeleteConfirm) {
-                androidx.compose.material3.AlertDialog(
+                AlertDialog(
                     onDismissRequest = { showDeleteConfirm = false },
                     confirmButton = {
-                        androidx.compose.material3.TextButton(
+                        TextButton(
                             onClick = {
-                                viewModel.deleteAllData()
+                                viewModel.viewModelScope.launch { viewModel.deleteAllData() }
                                 showDeleteConfirm = false
                             }
                         ) { Text("Delete", color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
                     },
                     dismissButton = {
-                        androidx.compose.material3.TextButton(
+                        TextButton(
                             onClick = { showDeleteConfirm = false }
                         ) { Text("Cancel") }
                     },
@@ -174,19 +181,20 @@ fun SettingsRow(
     valueColor: androidx.compose.ui.graphics.Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
     action: () -> Unit = {}
 ) {
+    val hasAction = remember { action != {} }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .then(if (action != {}) androidx.compose.foundation.background(androidx.compose.material3.MaterialTheme.colorScheme.surface) else Modifier)
+            .then(if (hasAction) Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.surface) else Modifier)
     ) {
-        icon?.let { Icon(it, contentDescription = "", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant) }
+        icon?.let { androidx.compose.material3.Icon(it, contentDescription = "", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant) }
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
         Text(text = label, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
         Text(text = value, fontSize = 14.sp, color = valueColor)
-        if (action != {}) {
-            Icon(Icons.Filled.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+        if (hasAction) {
+            androidx.compose.material3.Icon(Icons.Filled.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -198,12 +206,12 @@ fun SettingsActionRow(label: String, icon: androidx.compose.ui.graphics.vector.I
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .then(androidx.compose.foundation.background(androidx.compose.material3.MaterialTheme.colorScheme.surface))
+            .background(androidx.compose.material3.MaterialTheme.colorScheme.surface)
     ) {
-        icon?.let { Icon(it, contentDescription = "", tint = color) }
+        icon?.let { androidx.compose.material3.Icon(it, contentDescription = "", tint = color) }
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
         Text(text = label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = color)
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
-        Icon(Icons.Filled.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.Icon(Icons.Filled.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -1,3 +1,4 @@
+import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.requirements
 
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -29,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallTopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
@@ -43,40 +44,43 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.NavController
-import androidx.navigation.compose.navGraph
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavController
+import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.EmptyState
 import com.smartfinance.planner.presentation.common.composables.RequirementCard
 import com.smartfinance.planner.presentation.common.navigation.AppRoute
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RequirementListScreen(navController: NavController, viewModel: RequirementViewModel = hiltViewModel()) {
-    val searchText by remember { mutableStateOf("") }
-    val filterExpanded by remember { mutableStateOf(false) }
-    val sortExpanded by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+    var filterExpanded by remember { mutableStateOf(false) }
+    var sortExpanded by remember { mutableStateOf(false) }
 
     val statusFilters = listOf("All", "Planned", "Recommended", "Purchased", "Deferred", "Cancelled")
     val sortOptions = listOf("Priority", "Name", "Price", "Category")
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            TopAppBar(
                 title = { Text("Requirements", fontWeight = FontWeight.Bold) },
-                colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
                 )
             )
         },
         floatingActionButton = {
-        FloatingActionButton(
-            onClick = { navController.navigate(AppRoute.RequirementDetail(0, false).toString()) },
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
-        ) {
-            Icon(Icons.Filled.Add, contentDescription = "Add Requirement")
-        }
+            FloatingActionButton(
+                onClick = { navController.navigate(AppRoute.RequirementDetail(0, false).toString()) },
+                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = "Add Requirement")
+            }
         }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
@@ -171,7 +175,7 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                                 needWant = req.needWant.name,
                                 status = req.status.name,
                                 onEdit = { navController.navigate(AppRoute.RequirementDetail(req.id, true).toString()) },
-                                onDelete = { viewModel.deleteRequirement(req.id) }
+                                onDelete = { viewModel.viewModelScope.launch { viewModel.deleteRequirement(req.id) } }
                             )
                         }
                     }

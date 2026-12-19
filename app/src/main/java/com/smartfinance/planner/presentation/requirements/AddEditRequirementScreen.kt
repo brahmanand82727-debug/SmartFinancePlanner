@@ -1,3 +1,4 @@
+import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.requirements
 
 import androidx.compose.foundation.layout.Arrangement
@@ -10,10 +11,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,19 +33,24 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallTopAppBar
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.NavController
-import androidx.navigation.compose.getString
+import androidx.navigation.NavController
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.InputField
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.composables.SecondaryButton
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 import com.smartfinance.planner.domain.requirements.model.Requirement
-import com.smartfinance.planner.data.local.entity.Priority
-import com.smartfinance.planner.data.local.entity.NeedWant
-import com.smartfinance.planner.data.local.entity.RequirementStatus
+import com.smartfinance.planner.domain.requirements.model.Priority
+import com.smartfinance.planner.domain.requirements.model.NeedWant
+import com.smartfinance.planner.domain.requirements.model.RequirementStatus
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditRequirementScreen(
     navController: NavController,
@@ -50,21 +58,21 @@ fun AddEditRequirementScreen(
     requirementId: Long = 0,
     isEdit: Boolean = false
 ) {
-    val name by remember { mutableStateOf("") }
-    val price by remember { mutableStateOf("") }
-    val quantity by remember { mutableStateOf("1") }
-    val category by remember { mutableStateOf("Food") }
-    val priority by remember { mutableStateOf(Priority.CRITICAL) }
-    val needWant by remember { mutableStateOf(NeedWant.NEED) }
-    val notes by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
+    var price by remember { mutableStateOf("") }
+    var quantity by remember { mutableStateOf("1") }
+    var category by remember { mutableStateOf("Food") }
+    var priority by remember { mutableStateOf(Priority.CRITICAL) }
+    var needWant by remember { mutableStateOf(NeedWant.NEED) }
+    var notes by remember { mutableStateOf("") }
 
     val categories = listOf("Food", "Transport", "Shopping", "Bills", "Entertainment", "Health", "Education", "Other")
     val priorities = listOf(Priority.CRITICAL, Priority.HIGH, Priority.MEDIUM, Priority.LOW)
     val needWants = listOf(NeedWant.NEED, NeedWant.WANT)
 
-    val catExpanded by remember { mutableStateOf(false) }
-    val priExpanded by remember { mutableStateOf(false) }
-    val nwExpanded by remember { mutableStateOf(false) }
+    var catExpanded by remember { mutableStateOf(false) }
+    var priExpanded by remember { mutableStateOf(false) }
+    var nwExpanded by remember { mutableStateOf(false) }
 
     androidx.compose.runtime.LaunchedEffect(requirementId) {
         if (isEdit && requirementId > 0) {
@@ -84,14 +92,14 @@ fun AddEditRequirementScreen(
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            TopAppBar(
                 title = { Text(if (isEdit) "Edit Requirement" else "Add New Requirement", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
                 )
             )
@@ -192,8 +200,8 @@ fun AddEditRequirementScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SecondaryButton("Cancel") { navController.popBackStack() }
-                PrimaryButton(if (isEdit) "Save Changes" else "Save", enabled = canSave) {
+                SecondaryButton("Cancel", onClick = { navController.popBackStack() })
+                PrimaryButton(if (isEdit) "Save Changes" else "Save", onClick = {
                     val req = Requirement(
                         id = if (isEdit) requirementId else 0,
                         name = name,
@@ -207,12 +215,12 @@ fun AddEditRequirementScreen(
                         status = if (isEdit) viewModel.requirements.find { it.id == requirementId }?.status ?: RequirementStatus.PLANNED else RequirementStatus.PLANNED
                     )
                     if (isEdit) {
-                        viewModel.updateRequirement(req)
+                        viewModel.viewModelScope.launch { viewModel.updateRequirement(req) }
                     } else {
-                        viewModel.addRequirement(req)
+                        viewModel.viewModelScope.launch { viewModel.addRequirement(req) }
                     }
                     navController.popBackStack()
-                }
+                })
             }
         }
     }

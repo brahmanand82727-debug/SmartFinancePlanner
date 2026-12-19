@@ -1,6 +1,7 @@
 package com.smartfinance.planner.presentation.history
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallTopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.FilterList
@@ -39,27 +40,33 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextField
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.NavController
+import androidx.navigation.NavController
+import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.composables.SecondaryButton
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
+import androidx.compose.material3.IconButton
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(
     navController: NavController,
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
-    val filterExpanded by remember { mutableStateOf(false) }
+    var filterExpanded by remember { mutableStateOf(false) }
+    var typeExpanded by remember { mutableStateOf(false) }
     val categories = listOf("All", "Food", "Transport", "Shopping", "Bills", "Entertainment", "Health", "Education", "Other", "Purchase")
     val types = listOf("All", "Income", "Expense", "Adjustment")
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            TopAppBar(
                 title = { Text("History", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        androidx.compose.material3.Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -95,7 +102,7 @@ fun HistoryScreen(
                         }
                     }
                 }
-                ExposedDropdownMenuBox(expanded = false, onExpandedChange = {}) {
+                ExposedDropdownMenuBox(expanded = typeExpanded, onExpandedChange = { typeExpanded = it }) {
                     TextField(
                         value = viewModel.filterType ?: "All",
                         onValueChange = {},
@@ -104,6 +111,17 @@ fun HistoryScreen(
                         trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     )
+                    DropdownMenu(expanded = typeExpanded, onDismissRequest = { typeExpanded = false }) {
+                        types.forEach { type ->
+                            DropdownMenuItem(
+                                text = { Text(type) },
+                                onClick = {
+                                    viewModel.setType(if (type == "All") null else type)
+                                    typeExpanded = false
+                                }
+                            )
+                        }
+                    }
                 }
             }
 
@@ -122,8 +140,8 @@ fun HistoryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SecondaryButton("📤 Export JSON") { /* TODO */ }
-                SecondaryButton("📊 Export CSV") { /* TODO */ }
+                SecondaryButton("📤 Export JSON", onClick = { /* TODO */ })
+                SecondaryButton("📊 Export CSV", onClick = { /* TODO */ })
             }
 
             // Transaction List
@@ -184,7 +202,6 @@ fun SummaryCard(label: String, value: String, color: androidx.compose.ui.graphic
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .weight(1f)
             .height(80.dp),
         elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {

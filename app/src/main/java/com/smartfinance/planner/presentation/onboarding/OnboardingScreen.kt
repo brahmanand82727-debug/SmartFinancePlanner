@@ -1,6 +1,10 @@
+import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,11 +28,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filedownload
+import androidx.compose.material.icons.filled.CurrencyRupee
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.NavController
+import androidx.navigation.NavController
+import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 
@@ -36,7 +43,7 @@ fun OnboardingScreen(
     navController: NavController,
     viewModel: OnboardingViewModel = hiltViewModel()
 ) {
-    val balanceText by remember { mutableStateOf("") }
+    var balanceText by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -60,18 +67,18 @@ fun OnboardingScreen(
             elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
-                Text("Set Your Opening Balance", fontSize = 18.sp, fontWeight = FontWeight.Bold, horizontalAlignment = Alignment.CenterHorizontally)
+                Text("Set Your Opening Balance", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(
                     value = balanceText,
-                    onValueChange = { 
+                    onValueChange = {
                         balanceText = it
                         viewModel.setOpeningBalance(it)
                     },
                     label = { Text("Opening Balance (₹)") },
                     leadingIcon = { Icon(Icons.Default.CurrencyRupee, contentDescription = "Rupees") },
                     singleLine = true,
-                    keyboardOptions = androidx.compose.ui.text.input.KeyboardType.Number,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -95,22 +102,23 @@ fun OnboardingScreen(
         // Continue Button
         PrimaryButton(
             "Get Started",
-            enabled = balanceText.isNotBlank() && balanceText.toDoubleOrNull() != null
-        ) {
-            androidx.lifecycle.viewmodel.compose.viewModelScope.launch {
-                val result = viewModel.completeOnboarding()
-                if (result is com.smartfinance.planner.core.Result.Success) {
-                    navController.navigate("dashboard") {
-                        popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
+            onClick = {
+                viewModel.viewModelScope.launch {
+                    val result = viewModel.completeOnboarding()
+                    if (result is com.smartfinance.planner.core.Result.Success) {
+                        navController.navigate("dashboard") {
+                            popUpTo(navController.graph.findStartDestination().id)
+                        }
                     }
                 }
-            }
-        }
+            },
+            enabled = balanceText.isNotBlank() && balanceText.toDoubleOrNull() != null
+        )
     }
 }
 
 @Composable
-fun PrivacyRow(icon: androidx.compose.material.icons.filled.Home, text: String) {
+fun PrivacyRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
     Row(
         modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically

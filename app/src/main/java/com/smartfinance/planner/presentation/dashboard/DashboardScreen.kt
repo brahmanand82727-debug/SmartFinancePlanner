@@ -16,8 +16,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -27,10 +28,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Offset
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallTopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
@@ -40,32 +42,35 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.BottomNavigation
-import androidx.compose.material3.BottomNavigationItem
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.NavController
-import androidx.navigation.compose.navGraph
+import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.EmptyState
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.composables.RequirementCard
 import com.smartfinance.planner.presentation.common.composables.SecondaryButton
 import com.smartfinance.planner.presentation.common.navigation.AppRoute
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel = hiltViewModel()) {
-    val balance by viewModel.balance?.let { 
+    val balance by viewModel.balance?.let {
         androidx.compose.runtime.derivedStateOf { it }
     } ?: androidx.compose.runtime.mutableStateOf(null)
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            TopAppBar(
                 title = { Text("Dashboard", fontWeight = FontWeight.Bold) },
-                colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
                 )
             )
@@ -79,7 +84,7 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
             }
         },
         bottomBar = {
-            BottomNavigation {
+            NavigationBar {
                 val items = listOf(
                     AppRoute.Dashboard to Icons.Default.Home,
                     AppRoute.Requirements to Icons.Default.ShoppingCart,
@@ -88,11 +93,11 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                 )
                 items.forEach { (route, icon) ->
                     val selected = navController.currentDestination?.route?.startsWith(route.toString().lowercase()) == true
-                    BottomNavigationItem(
+                    NavigationBarItem(
                         icon = { Icon(icon, contentDescription = route.toString()) },
                         label = { Text(route.toString(), fontSize = 10.sp) },
                         selected = selected,
-                        onClick = { navController.navigate(route.toString()) { popUpTo(navController.graph.findStartDestination().id) { inclusive = true } } }
+                        onClick = { navController.navigate(route.toString()) { popUpTo(navController.graph.findStartDestination().id) } }
                     )
                 }
             }
@@ -146,13 +151,13 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    PrimaryButton("🧮 Plan Purchases") { navController.navigate(AppRoute.PlannerInputs.toString()) }
+                    PrimaryButton("🧮 Plan Purchases", onClick = { navController.navigate(AppRoute.PlannerInputs.toString()) })
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        SecondaryButton("+ Add Money") { /* TODO */ }
-                        SecondaryButton("− Add Expense") { /* TODO */ }
+                        SecondaryButton("+ Add Money", onClick = { /* TODO */ })
+                        SecondaryButton("− Add Expense", onClick = { /* TODO */ })
                     }
                 }
 
@@ -189,11 +194,10 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
 }
 
 @Composable
-fun StatCard(label: String, value: String, icon: androidx.compose.material.icons.filled.Home) {
+fun StatCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .weight(1f)
             .height(80.dp),
         elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {

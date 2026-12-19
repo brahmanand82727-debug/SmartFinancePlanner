@@ -1,6 +1,9 @@
+import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.planner
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,49 +16,58 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallTopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Balance
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.NavController
+import androidx.navigation.NavController
+import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 import com.smartfinance.planner.domain.planner.model.PlanStrategy
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlannerInputsScreen(
     navController: NavController,
     viewModel: PlannerViewModel = hiltViewModel()
 ) {
-    val selectedStrategy by remember { mutableStateOf(PlanStrategy.BALANCED) }
-    val budgetText by remember { mutableStateOf("") }
+    var selectedStrategy by remember { mutableStateOf(PlanStrategy.BALANCED) }
+    var budgetText by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            TopAppBar(
                 title = { Text("Purchase Planner", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        androidx.compose.material3.Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                colors = androidx.compose.material3.TopAppBarDefaults.smallTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
                 )
             )
@@ -73,7 +85,7 @@ fun PlannerInputsScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Current Balance", fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        text = "₹${viewModel.uiState.getOrNull()?.let { (it as? PlannerViewModel.UiState.Content)?.planOutput?.remainingBalance ?: 0 } + viewModel.uiState.getOrNull()?.let { (it as? PlannerViewModel.UiState.Content)?.planOutput?.totalCost ?: 0 }}",
+                        text = "₹${((viewModel.uiState as? PlannerViewModel.UiState.Content)?.planOutput?.remainingBalance ?: 0) + ((viewModel.uiState as? PlannerViewModel.UiState.Content)?.planOutput?.totalCost ?: 0)}",
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         color = androidx.compose.material3.MaterialTheme.colorScheme.primary
@@ -96,7 +108,7 @@ fun PlannerInputsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("Select Strategy", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                
+
                 StrategyOption(
                     strategy = PlanStrategy.PRIORITY_FIRST,
                     selected = selectedStrategy == PlanStrategy.PRIORITY_FIRST,
@@ -126,23 +138,26 @@ fun PlannerInputsScreen(
 
             // Generate Button
             when (viewModel.uiState) {
-                PlannerViewModel.UiState.Loading -> {
-                    androidx.compose.material3.CircularProgressIndicator(
+                is PlannerViewModel.UiState.Loading -> {
+                    CircularProgressIndicator(
                         modifier = Modifier.fillMaxWidth().padding(16.dp)
                     )
                 }
-                PlannerViewModel.UiState.Error -> { /* handled in results */ }
+                is PlannerViewModel.UiState.Error -> { /* handled in results */ }
                 else -> {
-                    PrimaryButton("⚡ Generate Plan") {
-                        viewModel.generatePlans(selectedStrategy)
-                        navController.navigate("plan_results?planType=${selectedStrategy.name}")
-                    }
+                    PrimaryButton("⚡ Generate Plan", onClick = {
+                        viewModel.viewModelScope.launch {
+                            viewModel.generatePlans(selectedStrategy)
+                            navController.navigate("plan_results?planType=${selectedStrategy.name}")
+                        }
+                    })
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StrategyOption(
     strategy: PlanStrategy,
@@ -155,7 +170,6 @@ fun StrategyOption(
 ) {
     Card(
         modifier = Modifier
-            .fillMaxWidth()
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .then(if (recommended) Modifier else Modifier),
@@ -183,14 +197,13 @@ fun StrategyOption(
                     Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     if (recommended) {
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                        androidx.compose.material3.Chip(
+                        AssistChip(
                             onClick = {},
-                            colors = androidx.compose.material3.ChipDefaults.chipColors(
+                            label = { Text("Recommended", fontSize = 10.sp, fontWeight = FontWeight.Bold) },
+                            colors = AssistChipDefaults.assistChipColors(
                                 containerColor = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
                             )
-                        ) {
-                            Text("Recommended", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        }
+                        )
                     }
                 }
                 Text(text = description, fontSize = 12.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)

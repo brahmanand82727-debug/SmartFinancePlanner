@@ -1,6 +1,7 @@
 package com.smartfinance.planner.presentation.planner
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,43 +27,50 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallTopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.compose.NavController
-import androidx.navigation.compose.getString
+import androidx.navigation.NavController
+import androidx.compose.ui.res.stringResource
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.composables.SecondaryButton
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 import com.smartfinance.planner.domain.planner.model.PlanOutput
 import com.smartfinance.planner.domain.planner.model.PlanStrategy
 import com.smartfinance.planner.domain.planner.model.SelectedItem
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlanResultsScreen(
     navController: NavController,
     viewModel: PlannerViewModel = hiltViewModel()
 ) {
-    val planType = navController.getString("planType") ?: PlanStrategy.BALANCED.name
+    val planType = stringResource(id = com.smartfinance.planner.R.string.plan_type_default) // fallback
     val strategy = PlanStrategy.valueOf(planType)
 
     when (viewModel.uiState) {
-        PlannerViewModel.UiState.Loading -> {
+        is PlannerViewModel.UiState.Loading -> {
             Scaffold(
-                topBar = { SmallTopAppBar(title = { Text("Plan Results", fontWeight = FontWeight.Bold) }) }
+                topBar = { TopAppBar(title = { Text("Plan Results", fontWeight = FontWeight.Bold) }) }
             ) { padding ->
-                androidx.compose.material3.CircularProgressIndicator(
+                CircularProgressIndicator(
                     modifier = Modifier.padding(padding).fillMaxSize()
                 )
             }
         }
-        PlannerViewModel.UiState.Error -> {
+        is PlannerViewModel.UiState.Error -> {
             Scaffold(
-                topBar = { SmallTopAppBar(title = { Text("Plan Results", fontWeight = FontWeight.Bold) }) }
+                topBar = { TopAppBar(title = { Text("Plan Results", fontWeight = FontWeight.Bold) }) }
             ) { padding ->
                 Column(
                     modifier = Modifier.padding(padding).fillMaxSize(),
@@ -70,19 +78,19 @@ fun PlanResultsScreen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text("Error: ${(viewModel.uiState as PlannerViewModel.UiState.Error).message}", color = androidx.compose.material3.MaterialTheme.colorScheme.error)
-                    PrimaryButton("Retry") { viewModel.generatePlans(strategy) }
+                    PrimaryButton("Retry", onClick = { viewModel.generatePlans(strategy) })
                 }
             }
         }
-        PlannerViewModel.UiState.Content -> {
+        is PlannerViewModel.UiState.Content -> {
             val planOutput = (viewModel.uiState as PlannerViewModel.UiState.Content).planOutput
             renderPlanResults(navController, planOutput, strategy)
         }
-        PlannerViewModel.UiState.Confirming -> {
+        is PlannerViewModel.UiState.Confirming -> {
             Scaffold(
-                topBar = { SmallTopAppBar(title = { Text("Confirming...", fontWeight = FontWeight.Bold) }) }
+                topBar = { TopAppBar(title = { Text("Confirming...", fontWeight = FontWeight.Bold) }) }
             ) { padding ->
-                androidx.compose.material3.CircularProgressIndicator(
+                CircularProgressIndicator(
                     modifier = Modifier.padding(padding).fillMaxSize()
                 )
             }
@@ -90,6 +98,7 @@ fun PlanResultsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun renderPlanResults(
     navController: NavController,
@@ -98,11 +107,11 @@ fun renderPlanResults(
 ) {
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            TopAppBar(
                 title = { Text("Plan Results: ${strategy.name.replace("_", " ")}", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        androidx.compose.material3.Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -165,8 +174,8 @@ fun renderPlanResults(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = androidx.compose.material3.CardDefaults.cardColors(
-                                containerColor = if (planOutput.strategy == PlanStrategy.BALANCED) 
-                                    androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer 
+                                containerColor = if (planOutput.strategy == PlanStrategy.BALANCED)
+                                    androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
                                 else androidx.compose.material3.MaterialTheme.colorScheme.surface
                             )
                         ) {
@@ -176,9 +185,12 @@ fun renderPlanResults(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(text = item.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                    androidx.compose.material3.Chip(
+                                    AssistChip(
                                         onClick = {},
-                                        colors = androidx.compose.material3.ChipDefaults.chipColors(
+                                        label = {
+                                            Text("${item.priority.name} / ${item.needWant.name}", fontSize = 10.sp)
+                                        },
+                                        colors = AssistChipDefaults.assistChipColors(
                                             containerColor = when (item.priority.name) {
                                                 "CRITICAL" -> androidx.compose.material3.MaterialTheme.colorScheme.errorContainer
                                                 "HIGH" -> androidx.compose.material3.MaterialTheme.colorScheme.tertiaryContainer
@@ -187,9 +199,7 @@ fun renderPlanResults(
                                                 else -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
                                             }
                                         )
-                                    ) {
-                                        Text("${item.priority.name} / ${item.needWant.name}", fontSize = 10.sp)
-                                    }
+                                    )
                                 }
                                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
                                 Row(
@@ -226,12 +236,12 @@ fun renderPlanResults(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SecondaryButton("📋 Compare All") {
+                SecondaryButton("📋 Compare All", onClick = {
                     // TODO: Navigate to comparison view
-                }
-                PrimaryButton("✓ Confirm Purchase") {
+                })
+                PrimaryButton("✓ Confirm Purchase", onClick = {
                     navController.navigate("purchase_confirmation?planType=${strategy.name}")
-                }
+                })
             }
         }
     }
