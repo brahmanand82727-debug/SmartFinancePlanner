@@ -19,10 +19,10 @@
 | 4 | UI/UX Design | 🔵 In Progress (build exists) | ~50% (compiles/renders not device-verified) |
 | 5 | Architecture | 🟢 Implemented (code compiles) | ~80% (not formally reviewed) |
 | 6 | MVP Implementation | 🟢 Green build (compile+assemble) | Build ✅ / Runtime ⏳ |
-| 7 | QA & Hardening | 🟢 Unit tests DONE (40 passing) · Room/device ⏳ | ~50% |
-| 8 | APK & Handoff | 🟢 Debug APK built (not device-delivered) | Build ✅ / Handoff ⏳ |
+| 7 | QA & Hardening | 🟢 Unit tests DONE (47 passing: 40 Phase 7A + 7 Phase 7B) · Room/device ⏳ | ~75% |
+| 8 | APK & Handoff | 🟢 Debug APK built + tagged (fresh 17,726,230 bytes) — install/QA ⏳ | Build ✅ / Handoff ⏳ |
 
-> Phase 7A core logic fixes (balance reconciliation, atomic rollback, knapsack determinism, honest ₹50,000 ceiling, paise formatting) are COMMITTED and locked (commit `26a8379`, tag `milestone-phase7a-core-tests`) on branch `fix/phase7a-core-logic-tests`, with 40 passing JUnit4 unit tests. Room instrumented/real-device persistence & rollback and Phase 8 physical-device QA remain NOT YET VERIFIED.
+> Phase 7A core logic fixes are COMMITTED and locked (commit `26a8379`, tag `milestone-phase7a-core-tests`) on `fix/phase7a-core-logic-tests` (40 passing). **Phase 7B is now COMMITTED and locked** (commit `769afa5`, tag `milestone-phase7b-export-import`) on `fix/phase7b-export-import` (47 passing: 40 + 7). Phase 8 physical-device QA remains NOT YET VERIFIED (install smoke check in progress).
 
 ---
 
@@ -40,7 +40,40 @@
 - AGP **8.5.2**, Kotlin **2.0.20**, KSP **2.0.20-1.0.25**, Hilt **2.52**, Room **2.6.1**, Gradle **8.14.3**, OpenJDK **21** (JVM target 17).
 
 ### Git Lock
-- `fix/debug-build` — `00e4830` + `5a71aea` — tag `milestone-green-debug-apk` — clean status.
+- `fix/phase7b-export-import` — `769afa5` "feat: Phase 7B local JSON/CSV export, atomic JSON import (Replace/Merge), Delete All, SAF UI, and 7 unit tests" (15 files, +1187/−15) + lightweight tag `milestone-phase7b-export-import`; clean status.
+- `fix/phase7a-core-logic-tests` — `26a8379` + tag `milestone-phase7a-core-tests`; clean.
+- `fix/debug-build` — `00e4830` + `5a71aea`; tag `milestone-green-debug-apk`; clean.
+- Toolchain (unchanged): AGP 8.5.2, Kotlin 2.0.20, KSP 2.0.20-1.0.25, Hilt 2.52, Room 2.6.1, Gradle 8.14.3, OpenJDK 21.
+
+---
+
+## Verified Phase 7B Local Export/Import & Delete All (2026-12-19, branch fix/phase7b-export-import)
+
+- ✅ **47 JUnit4 unit tests passing (0 failed, 0 skipped): 40 Phase 7A + 7 Phase 7B**
+  - BackupExportImportTest: 7 (lossless REPLACE round-trip, MERGE remapping links/selectedItemIds, MERGE balance insert-or-preserve, 4 zero-write invalid inputs, mid-import atomic rollback, RFC-4180 CSV w/ integer INR, Delete All empties all 4 atomically)
+  - BalanceRepositoryImplTest: 4 · KnapsackEngineTest: 16 · ConfirmPurchaseUseCaseTest: 13 · GeneratePlanUseCaseTest: 7
+- ✅ **Git lock:** commit `769afa5` "feat: Phase 7B local JSON/CSV export, atomic JSON import (Replace/Merge), Delete All, SAF UI, and 7 unit tests" (15 files) + lightweight tag `milestone-phase7b-export-import`; clean status.
+- ✅ **Implemented (FR-DATA-02/03/05, FR-DATA-01):**
+  - Versioned JSON backup (v1) + atomic REPLACE (clear plan_results→transactions→requirements→balance, reinsert with original IDs) and MERGE (requirements id=0 + old→new ID map, transactions remapped linkedRequirementId, plan_results remapped inside selectedItemIds JSON, balance insert-only-if-absent), all in ONE `TransactionRunner.inTransaction` with throw-on-abort rollback; validation before any write (0 writes on failure).
+  - RFC-4180 Requirements + Transactions CSV export (comma/quote/CR-LF escaping, exact integer INR paise, ISO-8601 UTC `yyyy-MM-dd'T'HH:mm:ss'Z'`).
+  - Atomic Delete All Data (one transaction, clears 4 tables, balance left absent, first_launch untouched).
+  - Android SAF (`CreateDocument`/`OpenDocument`) with all I/O on `Dispatchers.IO`, UTF-8 explicit, best-effort partial-file cleanup on failure, false-success prevented.
+  - `android:allowBackup="false"` (line 7) and **zero** `<uses-permission>`.
+  - **FR-DATA-04 (AES-256 password encryption) DEFERRED to v1.1** — not implemented in Phase 7B.
+- ✅ **Verified fresh debug APK:** `app/build/outputs/apk/debug/app-debug.apk`
+  - Size: **17,726,230 bytes (~17M)**
+  - Timestamp: **2026-12-19 16:32:02 +0530 (IST)**
+  - SHA-256: **6299ddd33b00f1526a13f300f2953dee24cadd08271dea5c16b2b485e952927d**
+
+### NOT YET VERIFIED (explicitly pending)
+
+- ⏳ **Phase 8 Realme RMX3997 end-to-end QA (device install/smoke IN PROGRESS, NOT YET VERIFIED)** — install/launch smoke on `192.168.1.15:5555` in progress; end-to-end QA NOT YET VERIFIED:
+  - balance deduction, partial purchase
+  - SAF export/import round-trip
+  - corrupt JSON rejection
+  - Delete All
+  - SQLite persistence across app restart
+- ⏳ **Room instrumented / real-device persistence & rollback verification** (throw-on-abort verified at fake-runner level; real Room `withTransaction` rollback not yet device/instrumented).
 
 ---
 

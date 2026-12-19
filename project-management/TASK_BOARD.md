@@ -2,7 +2,7 @@
 
 **Project:** Smart Finance & Purchase Planner
 **Last Updated:** 2026-12-19
-**Phase:** 6 - MVP Implementation (green build verified; Phase 7A unit tests 40 passing; Phase 7B stubs)
+**Phase:** 6 - MVP Implementation (green build verified; 47 unit tests passing: 40 Phase 7A + 7 Phase 7B; Phase 7B locked & tagged; Phase 8 install/QA ⏳)
 
 ---
 
@@ -41,7 +41,7 @@
 | Git lock | ✅ | commits 00e4830, 5a71aea; tag milestone-green-debug-apk; clean status |
 | Toolchain | ✅ no downgrade | AGP 8.5.2, Kotlin 2.0.20, KSP 2.0.20-1.0.25, Hilt 2.52, Room 2.6.1, Gradle 8.14.3, OpenJDK 21 (target 17) |
 
-**NOT YET VERIFIED:** Room instrumented/real-device persistence & rollback · Phase 7B (export/import/delete-all — stubs only, read-only audit done) · physical-device QA.
+**NOT YET VERIFIED:** Room instrumented/real-device persistence & rollback · **Phase 7B — LOCKED & TAGMED (commit 769afa5, tag milestone-phase7b-export-import), 47 unit tests passing (40+7)** · Phase 8 device install/QA (in progress, not yet verified).
 
 ---
 
@@ -124,10 +124,8 @@
 | P7-T01c | Generate-plan & ceiling/format tests | QA Engineer | P6-T03, P6-T04 | 🟢 Done | GeneratePlanUseCaseTest (7) | 7 passing / 0 failing |
 | P7-T01d | Balance observe/getBalance mode tests | QA Engineer | P6-T03 | 🟢 Done | BalanceRepositoryImplTest (4) | 4 passing / 0 failing |
 | P7-T01e | Phase 7A commit + tag + docs | PM | P7-T01..01d | 🟢 Done | commit 26a8379, tag milestone-phase7a-core-tests | locked, clean status |
-| P7-T02 | Room persistence & rollback verification (instrumented/real-device) | QA Engineer | P7-T01e | ⏳ Not Started (verified only at fake-runner level) | | NOT YET RUN |
-| P7-T03 | UI & regression tests | QA Engineer | P6-T07 | ⚪ Not Started | | NOT YET WRITTEN |
-| P7-T04 | Emulator & device testing | QA Engineer | P7-T02 | ⚪ Not Started | | NOT YET RUN |
-| P7-T05 | Phase 7B: Local JSON Export/Import & Delete All Data | Data Specialist + Android Dev | PM audit approval | ⏳ Not Started (stubs only; read-only audit done) | SettingsViewModel/SettingsScreen stubs | NOT YET IMPLEMENTED |
+| P7-T05 | Phase 7B: Local JSON Export/Import & Delete All Data | Data Specialist + Android Dev | PM audit approval | 🟢 Done (committed + tagged) | BackupRepositoryImpl/CsvExporter/JsonBackupSerializer + DAOs + SettingsVM/Screen + 7 tests | commit 769afa5, tag milestone-phase7b-export-import, 47/47 tests, clean status |
+| P7-T06 | Phase 8 Realme RMX3997 install + startup smoke + end-to-end QA | QA Engineer | P7-T05, device 192.168.1.15:5555 | 🔵 In Progress (smoke next; E2E NOT YET VERIFIED) | adb install/launch/logcat; device QA report | hash 6299ddd3… verified pre-install |
 
 ---
 
@@ -135,7 +133,8 @@
 
 | Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
 |---------|------|------------------|--------------|--------|--------|----------|
-| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | 🟢 Debug APK built (runtime/device not verified) | app-debug.apk | 17,635,455 bytes, 2026-12-19 12:47 IST |
+| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | 🟢 Debug APK built + tagged (runtime/device QA in progress) | app-debug.apk | 17,726,230 bytes, 2026-12-19 16:32:02 IST, SHA-256 6299ddd3… |
+| P8-T05 | Install APK + launch + startup logcat smoke on Realme RMX3997 (192.168.1.15:5555) | QA Engineer | P8-T01, device online | 🔵 In Progress | adb install/launch/pidof/logcat | pre-install hash verified; smoke results pending |
 | P8-T02 | Deliver source project, build instructions | Build/Release Engineer | P8-T01 | ⚪ Not Started | | |
 | P8-T03 | Test report & known limitations | QA Engineer | P7-T04 | ⚪ Not Started | | |
 | P8-T04 | Privacy/backup explanation & user guide | PM | P8-T01 | ⚪ Not Started | | |
