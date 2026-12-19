@@ -17,6 +17,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.smartfinance.planner.di.AppPrefs
 import com.smartfinance.planner.presentation.common.navigation.AppRoute
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 import com.smartfinance.planner.presentation.dashboard.DashboardScreen
@@ -40,8 +41,8 @@ import kotlinx.serialization.json.Json
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val prefsName = "SmartFinancePrefs"
-    private val firstLaunchKey = "first_launch"
+    private val prefsName = AppPrefs.PREFS_NAME
+    private val firstLaunchKey = AppPrefs.KEY_FIRST_LAUNCH
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

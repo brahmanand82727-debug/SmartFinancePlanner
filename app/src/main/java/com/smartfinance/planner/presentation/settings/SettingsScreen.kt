@@ -1,6 +1,7 @@
 package com.smartfinance.planner.presentation.settings
 import androidx.lifecycle.viewModelScope
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
@@ -287,7 +288,10 @@ fun SettingsScreen(
                         }) { Text("Requirements CSV") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { showCsvModeDialog = false }) { Text("Transactions CSV") }
+                        TextButton(onClick = {
+                            showCsvModeDialog = false
+                            exportTransactionsCsv()
+                        }) { Text("Transactions CSV") }
                     }
                 )
             }
@@ -375,6 +379,7 @@ fun SettingsActionRow(label: String, icon: androidx.compose.ui.graphics.vector.I
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable { action() }
             .padding(16.dp)
             .background(androidx.compose.material3.MaterialTheme.colorScheme.surface)
     ) {

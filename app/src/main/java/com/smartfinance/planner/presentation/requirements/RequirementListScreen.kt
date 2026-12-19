@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.EmptyState
 import com.smartfinance.planner.presentation.common.composables.RequirementCard
 import com.smartfinance.planner.presentation.common.navigation.AppRoute
+import com.smartfinance.planner.presentation.common.navigation.requirementDetailRoute
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import kotlin.OptIn
@@ -76,7 +77,7 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { navController.navigate(AppRoute.RequirementDetail(0, false).toString()) },
+                onClick = { navController.navigate(requirementDetailRoute(0, false)) },
                 containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "Add Requirement")
@@ -174,7 +175,7 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                                 priority = req.priority.name,
                                 needWant = req.needWant.name,
                                 status = req.status.name,
-                                onEdit = { navController.navigate(AppRoute.RequirementDetail(req.id, true).toString()) },
+                                onEdit = { navController.navigate(requirementDetailRoute(req.id, true)) },
                                 onDelete = { viewModel.viewModelScope.launch { viewModel.deleteRequirement(req.id) } }
                             )
                         }
@@ -183,7 +184,7 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                     EmptyState(
                         message = "No requirements found",
                         actionText = "Add your first requirement",
-                        onAction = { navController.navigate(AppRoute.RequirementDetail(0, false).toString()) }
+                        onAction = { navController.navigate(requirementDetailRoute(0, false)) }
                     )
                 }
             }

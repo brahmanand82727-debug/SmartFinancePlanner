@@ -28,18 +28,21 @@ class DashboardViewModel @Inject constructor(
         private set
 
     init {
-        loadData()
+        // Two INDEPENDENT collectors so neither blocks the other:
+        //  1) live balance  2) live top-3 requirements
+        viewModelScope.launch { balanceRepo.observeBalance().collect { balance = it } }
+        viewModelScope.launch { requirementRepo.observeActive().collect { reqs -> topRequirements = reqs.take(3) } }
     }
 
-    private fun loadData() {
+    /**
+     * Safe one-shot reload. Never spawns duplicate infinite collectors — it just
+     * re-reads the current top-3 snapshot once (the collectors above keep it live).
+     */
+    fun refresh() {
         viewModelScope.launch {
-            balance = balanceRepo.getBalance()
-            val reqs = requirementRepo.observeActive().first()
-            topRequirements = reqs.take(3)
+            topRequirements = requirementRepo.observeActive().first().take(3)
         }
     }
-
-    fun refresh() = loadData()
 
     val plannedTotal: Long
         get() = topRequirements.sumOf { it.expectedPrice * it.quantity }

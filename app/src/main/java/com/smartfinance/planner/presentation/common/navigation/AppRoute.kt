@@ -20,3 +20,11 @@ import kotlinx.serialization.Serializable
     @Serializable object Settings : AppRoute
     @Serializable object Onboarding : AppRoute
 }
+
+/**
+ * Builds the exact route string registered in MainActivity.kt for RequirementDetail:
+ *   "requirement_detail/{requirementId}/{isEdit}"  (LongType, BoolType)
+ * Used by every navigation so it cannot drift from the registered pattern.
+ */
+fun requirementDetailRoute(requirementId: Long, isEdit: Boolean): String =
+    "requirement_detail/$requirementId/$isEdit"

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import com.smartfinance.planner.presentation.common.navigation.AppRoute
 import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
@@ -107,8 +108,8 @@ fun OnboardingScreen(
                 viewModel.viewModelScope.launch {
                     val result = viewModel.completeOnboarding()
                     if (result is com.smartfinance.planner.core.Result.Success) {
-                        navController.navigate("dashboard") {
-                            popUpTo(navController.graph.findStartDestination().id)
+                        navController.navigate(AppRoute.Dashboard.toString()) {
+                            popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
                         }
                     }
                 }
