@@ -177,6 +177,7 @@ fun SettingsScreen(
         }
     }
 
+    SmartFinanceTheme(darkTheme = viewModel.isDarkTheme) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -326,6 +327,7 @@ fun SettingsScreen(
                 )
             }
         }
+    }
     }
 }
 

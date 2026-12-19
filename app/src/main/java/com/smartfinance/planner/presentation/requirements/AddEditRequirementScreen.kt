@@ -2,14 +2,20 @@ package com.smartfinance.planner.presentation.requirements
 import androidx.lifecycle.viewModelScope
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -106,7 +112,7 @@ fun AddEditRequirementScreen(
         }
     ) { padding ->
         Column(
-            modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
+            modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()).imePadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             InputField(label = "Name *", value = name, onValueChange = { name = it })
@@ -123,43 +129,30 @@ fun AddEditRequirementScreen(
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
             )
 
+            // Category / Priority / Need-Want pickers: robust anchor + DropdownMenu (no ExposedDropdownMenuBox fragility)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ExposedDropdownMenuBox(expanded = catExpanded, onExpandedChange = { catExpanded = it }) {
-                    TextField(
-                        value = category,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Category *") },
-                        trailingIcon = { Icon(Icons.Filled.ExpandMore, contentDescription = "Expand") },
-                        modifier = Modifier.fillMaxWidth().weight(1f)
-                    )
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { catExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Category: $category") }
                     DropdownMenu(expanded = catExpanded, onDismissRequest = { catExpanded = false }) {
                         categories.forEach { cat ->
-                            DropdownMenuItem(
-                                text = { Text(cat) },
-                                onClick = { category = cat; catExpanded = false }
-                            )
+                            DropdownMenuItem(text = { Text(cat) }, onClick = { category = cat; catExpanded = false })
                         }
                     }
                 }
-                ExposedDropdownMenuBox(expanded = priExpanded, onExpandedChange = { priExpanded = it }) {
-                    TextField(
-                        value = priority.name,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Priority *") },
-                        trailingIcon = { Icon(Icons.Filled.ExpandMore, contentDescription = "Expand") },
-                        modifier = Modifier.fillMaxWidth().weight(1f)
-                    )
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { priExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Priority: ${priority.name}") }
                     DropdownMenu(expanded = priExpanded, onDismissRequest = { priExpanded = false }) {
                         priorities.forEach { pri ->
-                            DropdownMenuItem(
-                                text = { Text(pri.name) },
-                                onClick = { priority = pri; priExpanded = false }
-                            )
+                            DropdownMenuItem(text = { Text(pri.name) }, onClick = { priority = pri; priExpanded = false })
                         }
                     }
                 }
@@ -169,21 +162,14 @@ fun AddEditRequirementScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ExposedDropdownMenuBox(expanded = nwExpanded, onExpandedChange = { nwExpanded = it }) {
-                    TextField(
-                        value = needWant.name,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Need/Want *") },
-                        trailingIcon = { Icon(Icons.Filled.ExpandMore, contentDescription = "Expand") },
-                        modifier = Modifier.fillMaxWidth().weight(1f)
-                    )
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { nwExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Need/Want: ${needWant.name}") }
                     DropdownMenu(expanded = nwExpanded, onDismissRequest = { nwExpanded = false }) {
                         needWants.forEach { nw ->
-                            DropdownMenuItem(
-                                text = { Text(nw.name) },
-                                onClick = { needWant = nw; nwExpanded = false }
-                            )
+                            DropdownMenuItem(text = { Text(nw.name) }, onClick = { needWant = nw; nwExpanded = false })
                         }
                     }
                 }
@@ -196,31 +182,38 @@ fun AddEditRequirementScreen(
                 singleLine = false
             )
 
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SecondaryButton("Cancel", onClick = { navController.popBackStack() })
-                PrimaryButton(if (isEdit) "Save Changes" else "Save", onClick = {
-                    val req = Requirement(
-                        id = if (isEdit) requirementId else 0,
-                        name = name,
-                        expectedPrice = (price.toDouble() * 100).toLong(),
-                        quantity = quantity.toInt(),
-                        purchasedUnits = if (isEdit) viewModel.requirements.find { it.id == requirementId }?.purchasedUnits ?: 0 else 0,
-                        category = category,
-                        priority = priority,
-                        needWant = needWant,
-                        notes = if (notes.isBlank()) null else notes,
-                        status = if (isEdit) viewModel.requirements.find { it.id == requirementId }?.status ?: RequirementStatus.PLANNED else RequirementStatus.PLANNED
-                    )
-                    if (isEdit) {
-                        viewModel.viewModelScope.launch { viewModel.updateRequirement(req) }
-                    } else {
-                        viewModel.viewModelScope.launch { viewModel.addRequirement(req) }
+                PrimaryButton(
+                    if (isEdit) "Save Changes" else "Save",
+                    enabled = canSave,
+                    onClick = {
+                        val req = Requirement(
+                            id = if (isEdit) requirementId else 0,
+                            name = name,
+                            expectedPrice = (price.toDouble() * 100).toLong(),
+                            quantity = quantity.toInt(),
+                            purchasedUnits = if (isEdit) viewModel.requirements.find { it.id == requirementId }?.purchasedUnits ?: 0 else 0,
+                            category = category,
+                            priority = priority,
+                            needWant = needWant,
+                            notes = if (notes.isBlank()) null else notes,
+                            status = if (isEdit) viewModel.requirements.find { it.id == requirementId }?.status ?: RequirementStatus.PLANNED else RequirementStatus.PLANNED
+                        )
+                        viewModel.viewModelScope.launch {
+                            val res = if (isEdit) viewModel.updateRequirement(req) else viewModel.addRequirement(req)
+                            if (res is com.smartfinance.planner.core.Result.Success) {
+                                navController.popBackStack()
+                            }
+                            // on Failure: stay on the form so the user can correct and retry
+                        }
                     }
-                    navController.popBackStack()
-                })
+                )
+                TextButton(onClick = { navController.popBackStack() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Cancel")
+                }
             }
         }
     }

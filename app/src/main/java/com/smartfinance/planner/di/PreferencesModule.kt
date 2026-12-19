@@ -16,6 +16,7 @@ import javax.inject.Singleton
 object AppPrefs {
     const val PREFS_NAME = "SmartFinancePrefs"
     const val KEY_FIRST_LAUNCH = "first_launch"
+    const val KEY_DARK_THEME = "dark_theme"
 }
 
 /**

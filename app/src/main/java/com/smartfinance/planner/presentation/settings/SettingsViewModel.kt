@@ -3,10 +3,12 @@ package com.smartfinance.planner.presentation.settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import com.smartfinance.planner.core.Result
 import com.smartfinance.planner.core.onFailure
 import com.smartfinance.planner.core.onSuccess
+import com.smartfinance.planner.di.AppPrefs
 import com.smartfinance.planner.domain.backup.BackupRepository
 import com.smartfinance.planner.domain.backup.ImportMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,10 +16,11 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val backupRepository: BackupRepository
+    private val backupRepository: BackupRepository,
+    private val prefs: SharedPreferences
 ) : ViewModel() {
 
-    var isDarkTheme by mutableStateOf(false)
+    var isDarkTheme by mutableStateOf(prefs.getBoolean(AppPrefs.KEY_DARK_THEME, false))
         private set
 
     var isBusy by mutableStateOf(false)
@@ -28,6 +31,7 @@ class SettingsViewModel @Inject constructor(
 
     fun toggleTheme() {
         isDarkTheme = !isDarkTheme
+        prefs.edit().putBoolean(AppPrefs.KEY_DARK_THEME, isDarkTheme).apply()
     }
 
     fun clearMessages() {

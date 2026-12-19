@@ -47,9 +47,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            SmartFinanceTheme {
-                val prefs = remember { getSharedPreferences(prefsName, Context.MODE_PRIVATE) }
-                val isFirstLaunch by remember { mutableStateOf(prefs.getBoolean(firstLaunchKey, true)) }
+            val prefs = remember { getSharedPreferences(prefsName, Context.MODE_PRIVATE) }
+            val isFirstLaunch by remember { mutableStateOf(prefs.getBoolean(firstLaunchKey, true)) }
+            val isDarkTheme by remember { mutableStateOf(prefs.getBoolean(AppPrefs.KEY_DARK_THEME, false)) }
+            SmartFinanceTheme(darkTheme = isDarkTheme) {
 
                 val navController = rememberNavController()
                 val startDestination = if (isFirstLaunch) AppRoute.Onboarding.toString() else AppRoute.Dashboard.toString()
@@ -76,13 +77,13 @@ class MainActivity : ComponentActivity() {
                         PlannerInputsScreen(navController, hiltViewModel())
                     }
                     composable(
-                        route = "plan_results",
+                        route = "plan_results?planType={planType}",
                         arguments = listOf(androidx.navigation.navArgument("planType") { type = NavType.StringType })
                     ) { backStackEntry ->
                         PlanResultsScreen(navController, hiltViewModel())
                     }
                     composable(
-                        route = "purchase_confirmation",
+                        route = "purchase_confirmation?planType={planType}",
                         arguments = listOf(androidx.navigation.navArgument("planType") { type = NavType.StringType })
                     ) { backStackEntry ->
                         PurchaseConfirmationScreen(navController, hiltViewModel())

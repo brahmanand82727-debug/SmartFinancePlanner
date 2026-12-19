@@ -12,6 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -66,6 +70,9 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
     val balance by viewModel.balance?.let {
         androidx.compose.runtime.derivedStateOf { it }
     } ?: androidx.compose.runtime.mutableStateOf(null)
+
+    var showAddMoney by remember { mutableStateOf(false) }
+    var addMoneyText by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
@@ -157,8 +164,8 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        SecondaryButton("+ Add Money", onClick = { /* TODO */ })
-                        SecondaryButton("− Add Expense", onClick = { /* TODO */ })
+                        SecondaryButton("+ Add Money", onClick = { addMoneyText = ""; showAddMoney = true })
+                        SecondaryButton("− Add Expense", onClick = { /* TODO: expense flow not in scope */ })
                     }
                 }
 
@@ -190,6 +197,37 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                     )
                 }
             }
+        }
+
+        if (showAddMoney) {
+            AlertDialog(
+                onDismissRequest = { showAddMoney = false },
+                title = { Text("Add Money") },
+                text = {
+                    Column {
+                        Text("Enter amount to add (in ₹):")
+                        androidx.compose.material3.OutlinedTextField(
+                            value = addMoneyText,
+                            onValueChange = { addMoneyText = it.filter { c -> c.isDigit() || c == '.' } },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val paise = (addMoneyText.toDoubleOrNull() ?: 0.0) * 100
+                        if (paise > 0) {
+                            viewModel.addMoney(paise.toLong())
+                            showAddMoney = false
+                            addMoneyText = ""
+                        }
+                    }) { Text("Add") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddMoney = false }) { Text("Cancel") }
+                }
+            )
         }
     }
 }

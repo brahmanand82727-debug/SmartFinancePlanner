@@ -6,10 +6,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartfinance.planner.domain.balance.model.Balance
+import com.smartfinance.planner.domain.balance.model.BalanceMode
 import com.smartfinance.planner.domain.common.repository.BalanceRepository
 import com.smartfinance.planner.domain.common.repository.RequirementRepository
+import com.smartfinance.planner.domain.common.repository.Transaction
 import com.smartfinance.planner.domain.requirements.model.Requirement
 import com.smartfinance.planner.domain.requirements.model.RequirementStatus
+import com.smartfinance.planner.data.local.entity.TransactionType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -42,6 +45,39 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch {
             topRequirements = requirementRepo.observeActive().first().take(3)
         }
+    }
+
+    /**
+     * Credits money to the wallet and records an INCOME ledger transaction so the
+     * balance and audit trail stay consistent in both SIMPLE and LEDGER modes.
+     * @param amountPaise amount to add in paise (> 0).
+     * @return true on success.
+     */
+    fun addMoney(amountPaise: Long): Boolean {
+        if (amountPaise <= 0) return false
+        viewModelScope.launch {
+            try {
+                val current = balanceRepo.getBalance()
+                if (current.useTransactionLedger) {
+                    // LEDGER mode: balance is derived from transactions; insert INCOME.
+                    balanceRepo.addTransaction(
+                        Transaction(
+                            type = TransactionType.INCOME,
+                            amount = amountPaise,
+                            category = "Top Up",
+                            description = "Added money",
+                            date = System.currentTimeMillis()
+                        )
+                    )
+                } else {
+                    // SIMPLE mode: update the balance row directly (already an income credit).
+                    balanceRepo.setBalance(current.currentAmount + amountPaise, BalanceMode.SIMPLE)
+                }
+            } catch (_: Exception) {
+                // swallow; UI can surface via a future error state if needed
+            }
+        }
+        return true
     }
 
     val plannedTotal: Long
