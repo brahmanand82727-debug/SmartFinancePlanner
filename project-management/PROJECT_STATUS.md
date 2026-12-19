@@ -137,3 +137,34 @@
 - **Green Debug Build:** ✅ verified 2026-12-19 (compile 0 errors, assemble OK, APK 17,635,455 bytes)
 - **Unit tests:** ✅ 40 passing / 0 failed / 0 skipped (Phase 7A locked, commit 26a8379)
 - **Future Modules Preserved:** Meeting Reminders, Person Notes, Cloud Sync, Multi-Currency, Household Budgets
+
+---
+
+## Verified Phase 8 Retest Fixes (2026-12-19, branch fix/phase8-retest-bugs, commit c1ca411, tag milestone-phase8-retest-fixes)
+
+Fix branch `fix/phase8-retest-bugs` (from `62b448f`) addressed the 4 remaining live retest issues found on Realme RMX3997 (192.168.1.15:5555, Android 16). Code commit `c1ca411` "fix: Phase 8 retest fixes (Generate Plan route arg, Add Money dialog, Dark Theme persistence, Add Requirement dropdown and Save layout)" — 7 files, +146/−71. Docs committed separately as "docs: record Phase 8 retest fixes verification and milestone lock" with tag `milestone-phase8-retest-fixes`. All 4 prior milestone tags left untouched (milestone-green-debug-apk, milestone-phase7a-core-tests, milestone-phase7b-export-import, milestone-phase8-device-e2e).
+
+### Fixes in commit c1ca411
+- `MainActivity.kt` — nav graph route placeholders `{planType}` on `plan_results` / `purchase_confirmation` (match actual registered routes).
+- `di/PreferencesModule.kt` — Hilt binding for `AppPrefs` (dark-theme persistence dependency).
+- `DashboardScreen.kt` — Add Money AlertDialog + KeyboardOptions/KeyboardType imports (was not opening/working).
+- `DashboardViewModel.kt` — new `addMoney(amountPaise)` (INCOME ledger txn or setBalance).
+- `AddEditRequirementScreen.kt` — category picker (`Box`/`OutlinedButton`+`DropdownMenu`); `verticalScroll()`+`imePadding()`; `enabled = canSave`; Result-aware Save (pops only on Success); **Save/Cancel restyled to a `Column` (full-width Save PrimaryButton + Cancel TextButton)** so the Save label renders/centers correctly (fixes the invisible/misaligned Save button).
+- `SettingsScreen.kt` — wrapped in `SmartFinanceTheme(darkTheme = viewModel.isDarkTheme)`.
+- `SettingsViewModel.kt` — `isDarkTheme` persisted via `AppPrefs`.
+
+### Verification (self-check run after final layout edit)
+- `:app:testDebugUnitTest` — **47/47 passed (0 failed, 0 skipped)**, exit 0.
+- `:app:connectedDebugAndroidTest` — **9/9 passed (0 failed, 0 skipped)**, exit 0 (real Room withTransaction rollback + DB reopen persistence).
+- `:app:assembleDebug` — BUILD SUCCESSFUL; APK SHA-256 **dcff1394e7368fe2625353446737fd4f9b22d772eeee50f230bc344773d46c91**.
+
+### Live RMX3997 retest — all 4 PASS (freshly installed dcff1394… APK)
+- **#1 Add Requirement — PASS:** opened Category dropdown → selected non-default **Transport** → entered name/price/qty → Save → row persisted (verified in Room DB: e.g. `DropdownTest / Transport / ₹1250 / PLANNED`) and appears in Requirements list after cold relaunch. (Prior issue: Save label not rendering/misaligned → fixed by Column layout.)
+- **#2 Generate Plan — PASS (crash fixed):** on Purchase Planner → tapped **⚡ Generate Plan (360,1440)** → navigated to **Plan Results: PRIORITY FIRST** with "Total Selected"/importance lines. No crash.
+- **#3 Add Money — PASS:** earlier verified +₹500 → ₹10500 (dashboard balance).
+- **#4 Dark Theme — PASS:** earlier verified toggle checked=true + dark background RGB(30,41,59).
+- **Cold-relaunch sanity — PASS:** force-stop → relaunch → Dashboard opens direct, **₹10500 balance** + dark theme preserved.
+- `adb logcat -d -s AndroidRuntime:E` → **0 fatal exceptions** for `com.smartfinance.planner` (empty).
+
+### Git Lock
+- Branch `fix/phase8-retest-bugs`; code commit `c1ca411`; docs commit (separate) "docs: record Phase 8 retest fixes verification and milestone lock"; tag `milestone-phase8-retest-fixes` on docs HEAD. Prior 4 milestone tags untouched; clean status.

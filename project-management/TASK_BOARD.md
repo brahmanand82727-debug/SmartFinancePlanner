@@ -2,7 +2,7 @@
 
 **Project:** Smart Finance & Purchase Planner
 **Last Updated:** 2026-12-19
-**Phase:** 8 — APK & Handoff / Device E2E (GREEN / COMPLETE on Realme RMX3997, Android 16; 47 unit tests passing: 40 Phase 7A + 7 Phase 7B; 9/9 SQLite instrumented tests; code+test commit 617bd37 + tag milestone-phase8-device-e2e)
+**Phase:** 8 — APK & Handoff / Device E2E (GREEN / COMPLETE on Realme RMX3997, Android 16; 47 unit tests passing: 40 Phase 7A + 7 Phase 7B; 9/9 SQLite instrumented tests; code+test commit 617bd37 + tag milestone-phase8-device-e2e). **Retest locks:** retest fixes committed c1ca411 + docs + tag milestone-phase8-retest-fixes (prior 4 milestone tags untouched).
 
 ---
 
@@ -137,6 +137,7 @@
 | P8-T05 | Install APK + launch + startup logcat smoke on Realme RMX3997 (192.168.1.15:5555) | QA Engineer | P8-T01, device online | 🟢 GREEN — install Success, Dashboard direct ₹10000, PID 15489, 0 AndroidRuntime:E fatal exceptions | adb install/launch/pidof/dumpsys/logcat | Hilt fix 617bd37; APK 2b576683… verified |
 | P8-T06 | Full Layer B device E2E on RMX3997 (Onboarding ₹10000, Back-stack, History +₹10000, Settings clickable/CSV SAF/Delete All cancel, Dashboard live Planned ₹1500, force-stop persistence) | QA Engineer | P8-T05, device online | 🟢 GREEN / COMPLETE — all sub-steps verified | device QA report | Onboarding ₹10000, History +₹10000, Settings/CSV/Delete-All cancel OK, Dashboard Planned ₹1500, force-stop→relaunch PID 15489 ₹10000+₹1500, 0 fatal exceptions |
 | P8-T07 | Phase 8 milestone tag + docs lock | PM | P8-T01..T06 | 🟢 Done — commit 617bd37 + tag milestone-phase8-device-e2e; docs committed separately | tag milestone-phase8-device-e2e | git log/tag/status verified clean |
+| P8-T08 | Phase 8 retest fixes (4 remaining live retest issues) on fix/phase8-retest-bugs | PM + Android Dev | P8-T07, device online | 🟢 Done — code commit c1ca411 (7 files, +146/−71) + docs commit + tag milestone-phase8-retest-fixes; prior 4 milestone tags untouched | fix commit c1ca411, tag milestone-phase8-retest-fixes, APK SHA-256 dcff1394… | self-check: 47/47 JVM + 9/9 instrumented green after final edit; live RMX3997 all 4 PASS (#1 Add Requirement, #2 Generate Plan→plan_results no crash, #3 Add Money ₹10500, #4 Dark Theme) + cold-relaunch ₹10500 preserved + 0 fatal exceptions (logcat AndroidRuntime:E empty) |
 | P8-T02 | Deliver source project, build instructions | Build/Release Engineer | P8-T01 | ⚪ Not Started | | |
 | P8-T03 | Test report & known limitations | QA Engineer | P7-T04 | ⚪ Not Started | | |
 | P8-T04 | Privacy/backup explanation & user guide | PM | P8-T01 | ⚪ Not Started | | |
