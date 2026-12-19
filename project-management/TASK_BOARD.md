@@ -133,8 +133,8 @@
 
 | Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
 |---------|------|------------------|--------------|--------|--------|----------|
-| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | 🟢 Debug APK built + tagged (runtime/device QA in progress) | app-debug.apk | 17,726,230 bytes, 2026-12-19 16:32:02 IST, SHA-256 6299ddd3… |
-| P8-T05 | Install APK + launch + startup logcat smoke on Realme RMX3997 (192.168.1.15:5555) | QA Engineer | P8-T01, device online | 🔵 In Progress | adb install/launch/pidof/logcat | pre-install hash verified; smoke results pending |
+| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | 🟢 Debug APK built + tagged (runtime/device QA FAILED at startup — Hilt crash) | app-debug.apk | 17,726,230 bytes, 2026-12-19 16:32:02 IST, SHA-256 6299ddd3…; device smoke = crash |
+| P8-T05 | Install APK + launch + startup logcat smoke on Realme RMX3997 (192.168.1.15:5555) | QA Engineer | P8-T01, device online | 🔴 FAILED — install OK (Success, hash verified) but app crashed at launch (Hilt GeneratedComponent IllegalStateException, PID 5897) | adb install/launch/pidof/logcat | logcat shows FATAL EXCEPTION; needs Hilt build-config fix + new APK |
 | P8-T02 | Deliver source project, build instructions | Build/Release Engineer | P8-T01 | ⚪ Not Started | | |
 | P8-T03 | Test report & known limitations | QA Engineer | P7-T04 | ⚪ Not Started | | |
 | P8-T04 | Privacy/backup explanation & user guide | PM | P8-T01 | ⚪ Not Started | | |

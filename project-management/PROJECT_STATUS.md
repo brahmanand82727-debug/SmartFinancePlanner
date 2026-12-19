@@ -67,12 +67,7 @@
 
 ### NOT YET VERIFIED (explicitly pending)
 
-- ⏳ **Phase 8 Realme RMX3997 end-to-end QA (device install/smoke IN PROGRESS, NOT YET VERIFIED)** — install/launch smoke on `192.168.1.15:5555` in progress; end-to-end QA NOT YET VERIFIED:
-  - balance deduction, partial purchase
-  - SAF export/import round-trip
-  - corrupt JSON rejection
-  - Delete All
-  - SQLite persistence across app restart
+- ⏳ **Phase 8 Realme RMX3997 end-to-end QA — IN PROGRESS / NOT YET VERIFIED; STARTUP CRASH FOUND (NOT GREEN)**: installed verified-hash APK (sha256 6299ddd3…) via `adb install -r` (Success), launched MainActivity (PID 5897), but logcat shows `FATAL EXCEPTION: main — java.lang.IllegalStateException: Given component holder class com.smartfinance.planner.MainActivity does not implement interface dagger.hilt.internal.GeneratedComponent or interface dagger.hilt.internal.GeneratedComponentManager` (Hilt codegen/build-config, MainActivity.kt:106). End-to-end QA items (balance deduction, partial purchase, SAF export/import round-trip, corrupt JSON rejection, Delete All, SQLite persistence across restart) NOT YET VERIFIED; real Room instrumented rollback not yet run. Requires Hilt build-config fix + new APK (re-hash) before any green device QA.
 - ⏳ **Room instrumented / real-device persistence & rollback verification** (throw-on-abort verified at fake-runner level; real Room `withTransaction` rollback not yet device/instrumented).
 
 ---
