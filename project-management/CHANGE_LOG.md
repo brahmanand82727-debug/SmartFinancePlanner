@@ -1,8 +1,8 @@
 # Change Log - Smart Finance & Purchase Planner
 
 **Project:** Smart Finance & Purchase Planner
-**Last Updated:** 2026-12-17
-**Phase:** 0 - Initial Setup
+**Last Updated:** 2026-12-19
+**Phase:** 6 - MVP Implementation (green debug build verified)
 
 ---
 
@@ -19,6 +19,8 @@
 |-----------|------|--------------|-------------|--------------|-----------------|----------------------|--------------|
 | CHG-001 | 2026-12-17 | User (via docs) | Initial project setup: folder structure, docs copy, project mgmt docs created | None (setup only) | ✅ Auto-approved (Phase 0) | 🟢 Done | PROJECT_STATUS.md, REQUIREMENTS_LOG.md, DECISION_LOG.md, TASK_BOARD.md, RISKS_AND_ISSUES.md |
 | CHG-002 | 2026-12-17 | PM (derived) | Consolidated requirement IDs from R-001-R-012 (brief) + derived R-013-R-085 | Documentation only | ✅ Auto-approved | 🟢 Done | REQUIREMENTS_LOG.md |
+| CHG-017 | 2026-12-19 | PM | Locked green debug build into git on fix/debug-build: commit 00e4830 (7 UI/VM files) + 5a71aea (wrapper HTTPS) + tag milestone-green-debug-apk; clean status | Source control | ✅ PM-approved (this task) | 🟢 Done | PROJECT_STATUS.md |
+| CHG-018 | 2026-12-19 | PM | Updated project-management docs (PROJECT_STATUS, CHANGE_LOG, TASK_BOARD, RISKS_AND_ISSUES) with verified green-build evidence; marked unit tests / PRD audit / device QA as NOT YET VERIFIED | Documentation only | ✅ PM-approved (this task) | 🟢 Done | All project-management/*.md |
 
 ---
 
@@ -60,3 +62,4 @@
 | Version | Date | Phase | Description |
 |---------|------|-------|-------------|
 | 0.1.0 | 2026-12-17 | 0 | Initial project setup from provided documents |
+| 0.2.0 | 2026-12-19 | 6 | Green debug build verified (compile 0 errors, assemble OK, APK 17,635,455 bytes); docs updated with verified evidence + NOT-YET-VERIFIED markers |

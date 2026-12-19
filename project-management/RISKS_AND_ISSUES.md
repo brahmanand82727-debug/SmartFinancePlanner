@@ -1,8 +1,8 @@
 # Risks & Issues - Smart Finance & Purchase Planner
 
 **Project:** Smart Finance & Purchase Planner
-**Last Updated:** 2026-12-17
-**Phase:** 0 - Initial Risk Identification
+**Last Updated:** 2026-12-19
+**Phase:** 6 - MVP Implementation (green debug build verified; QA/open issues as listed)
 
 ---
 
@@ -28,10 +28,13 @@
 | Issue ID | Description | Severity | Status | Owner | Resolution |
 |----------|-------------|----------|--------|-------|------------|
 | ISS-001 | **No AVD configured** - Android emulator not set up for testing | High | 🟡 Open | Build Engineer | Create AVD with API 34, ARM64 |
-| ISS-002 | **Gradle wrapper version unknown** - Each project needs its own wrapper; system Gradle is 5.6.4 | Medium | 🟡 Open | Build Engineer | Verify when project initialized |
+| ISS-002 | **Gradle wrapper version unknown** - Each project needs its own wrapper; system Gradle is 5.6.4 | Medium | 🟢 Resolved | Build Engineer | Wrapper now Gradle 8.14.3 (portable HTTPS) via commit 5a71aea |
 | ISS-003 | **Physical device status unknown** - ADB shows no devices currently | High | 🟡 Open | PM | Ask user to connect device / enable USB debugging |
 | ISS-004 | **Project documents have conflicting requirement IDs** - R-001 to R-012 in brief, plus derived R-013+ | Low | 🟢 Resolved | PM | Consolidated in REQUIREMENTS_LOG.md with unified numbering |
-| ISS-005 | **Meeting reminders & person notes (R-011) scope unclear** - User mentioned earlier but not confirmed for this app | Medium | 🟡 Open | PM | Add to Phase 1 questions (DEC-012) |
+| ISS-005 | **Meeting reminders & person notes (R-011) scope unclear** | Medium | 🟡 Open | PM | Add to Phase 1 questions (DEC-012) |
+| ISS-006 | **No automated unit tests** - 0 test files; compile-green build has no test coverage | High | 🟡 Open | QA Engineer | Write unit tests for core logic (knapsack, ledger, export/import) after audit |
+| ISS-007 | **PRD business-logic compliance not yet verified** - paise/rupees, double-counting, partial purchase, knapsack edge cases, export/import unaudited | High | 🟡 Open | Budget Logic + QA | Complete read-only audit, then formal verification |
+| ISS-008 | **Physical-device QA not performed** - green debug APK built but not run on device | Medium | 🟡 Open | QA Engineer | Install app-debug.apk on device and smoke-test |
 
 ---
 
@@ -41,6 +44,7 @@
    - Create Android AVD (API 34, arm64-v8a)
    - Confirm physical device availability with user
    - Lock Phase 1 scope with user approval
+   - **NOW (post green build):** write unit tests for core logic; complete PRD business-logic verification; run device QA on app-debug.apk
 
 2. **SHORT-TERM (Phase 1-2):**
    - Resolve DEC-001 to DEC-006 (core scope decisions)

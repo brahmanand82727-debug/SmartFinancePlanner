@@ -1,8 +1,8 @@
 # Task Board - Smart Finance & Purchase Planner
 
 **Project:** Smart Finance & Purchase Planner
-**Last Updated:** 2026-12-17
-**Phase:** 0 - Environment Audit Complete, Awaiting Phase 1 Approval
+**Last Updated:** 2026-12-19
+**Phase:** 6 - MVP Implementation (green debug build verified; QA not started)
 
 ---
 
@@ -27,6 +27,21 @@
 | P0-T06 | Create project folder structure | PM | - | 🟢 Done | `/home/pummy/SmartFinancePlanner/` | Verified |
 | P0-T07 | Copy project documents to docs/ | PM | P0-T06 | 🟢 Done | Both briefs in docs/ | Verified |
 | P0-T08 | Create initial project mgmt docs | PM | P0-T06 | 🟢 Done | STATUS, REQS, DECISIONS, TASKS, RISKS | This board |
+
+---
+
+## Verified Green Debug Build (2026-12-19, fix/debug-build)
+
+| Item | Status | Evidence |
+|------|--------|----------|
+| :app:kspDebugKotlin | ✅ success | BUILD SUCCESSFUL |
+| :app:compileDebugKotlin | ✅ exit 0, 0 errors | BUILD SUCCESSFUL (2m 50s) |
+| :app:assembleDebug | ✅ exit 0 | BUILD SUCCESSFUL (7m 26s) |
+| APK artifact | ✅ built | app/build/outputs/apk/debug/app-debug.apk — 17,635,455 bytes, 2026-12-19 12:47:12 +0530 IST |
+| Git lock | ✅ | commits 00e4830, 5a71aea; tag milestone-green-debug-apk; clean status |
+| Toolchain | ✅ no downgrade | AGP 8.5.2, Kotlin 2.0.20, KSP 2.0.20-1.0.25, Hilt 2.52, Room 2.6.1, Gradle 8.14.3, OpenJDK 21 (target 17) |
+
+**NOT YET VERIFIED:** Unit tests (0 files) · PRD business-logic audit (read-only audit run, compliance not verified) · physical-device QA.
 
 ---
 
@@ -86,39 +101,39 @@
 
 ---
 
-## Phase 6: MVP Implementation (Future)
+## Phase 6: MVP Implementation (green build; runtime not device-verified)
 
-| Task ID | Task | Assigned Profile | Dependencies | Status |
-|---------|------|------------------|--------------|--------|
-| P6-T01 | App shell & navigation | Android Developer | Phase 5 approval | ⚪ Not Started |
-| P6-T02 | Requirement list & add/edit | Android Developer | P6-T01 | ⚪ Not Started |
-| P6-T03 | Balance & transaction tracking | Android Developer | P6-T01 | ⚪ Not Started |
-| P6-T04 | Budget optimizer engine | Budget Logic + Android Dev | P3-T02, P6-T01 | ⚪ Not Started |
-| P6-T05 | Purchase plan results screen | Android Developer | P6-T04 | ⚪ Not Started |
-| P6-T06 | Purchase confirmation & expense record | Android Developer | P6-T05 | ⚪ Not Started |
-| P6-T07 | Dashboard & basic history | Android Developer | P6-T01 | ⚪ Not Started |
-
----
-
-## Phase 7: QA & Hardening (Future)
-
-| Task ID | Task | Assigned Profile | Dependencies | Status |
-|---------|------|------------------|--------------|--------|
-| P7-T01 | Unit test optimizer (all T-001 to T-012) | QA Engineer | P6-T04 | ⚪ Not Started |
-| P7-T02 | Data persistence tests | QA Engineer | P6-T03 | ⚪ Not Started |
-| P7-T03 | UI & regression tests | QA Engineer | P6-T07 | ⚪ Not Started |
-| P7-T04 | Emulator & device testing | QA Engineer | P7-T01 | ⚪ Not Started |
+| Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
+|---------|------|------------------|--------------|--------|--------|----------|
+| P6-T01 | App shell & navigation | Android Developer | Phase 5 approval | 🟢 Done (code) | MainActivity/Onboarding/Dashboard | compiles (0 errors) |
+| P6-T02 | Requirement list & add/edit | Android Developer | P6-T01 | 🟢 Done (code) | RequirementList/AddEdit screens | compiles |
+| P6-T03 | Balance & transaction tracking | Android Developer | P6-T01 | 🟢 Done (code) | BalanceRepository/use cases | compiles |
+| P6-T04 | Budget optimizer engine | Budget Logic + Android Dev | P3-T02, P6-T01 | 🟢 Done (code) | KnapsackEngine | compiles; logic audit pending |
+| P6-T05 | Purchase plan results screen | Android Developer | P6-T04 | 🟢 Done (code) | PlanResultsScreen | compiles |
+| P6-T06 | Purchase confirmation & expense record | Android Developer | P6-T05 | 🟢 Done (code) | PurchaseConfirmationScreen | compiles; ledger audit pending |
+| P6-T07 | Dashboard & basic history | Android Developer | P6-T01 | 🟢 Done (code) | Dashboard/History screens | compiles |
 
 ---
 
-## Phase 8: APK & Handoff (Future)
+## Phase 7: QA & Hardening (Not Started — 0 unit tests)
 
-| Task ID | Task | Assigned Profile | Dependencies | Status |
-|---------|------|------------------|--------------|--------|
-| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | ⚪ Not Started |
-| P8-T02 | Deliver source project, build instructions | Build/Release Engineer | P8-T01 | ⚪ Not Started |
-| P8-T03 | Test report & known limitations | QA Engineer | P7-T04 | ⚪ Not Started |
-| P8-T04 | Privacy/backup explanation & user guide | PM | P8-T01 | ⚪ Not Started |
+| Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
+|---------|------|------------------|--------------|--------|--------|----------|
+| P7-T01 | Unit test optimizer (all T-001 to T-012) | QA Engineer | P6-T04 | ⚪ Not Started (0 test files) | | NOT YET WRITTEN |
+| P7-T02 | Data persistence tests | QA Engineer | P6-T03 | ⚪ Not Started | | NOT YET WRITTEN |
+| P7-T03 | UI & regression tests | QA Engineer | P6-T07 | ⚪ Not Started | | NOT YET WRITTEN |
+| P7-T04 | Emulator & device testing | QA Engineer | P7-T01 | ⚪ Not Started | | NOT YET RUN |
+
+---
+
+## Phase 8: APK & Handoff (debug APK built; not yet delivered/device-tested)
+
+| Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
+|---------|------|------------------|--------------|--------|--------|----------|
+| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | 🟢 Debug APK built (runtime/device not verified) | app-debug.apk | 17,635,455 bytes, 2026-12-19 12:47 IST |
+| P8-T02 | Deliver source project, build instructions | Build/Release Engineer | P8-T01 | ⚪ Not Started | | |
+| P8-T03 | Test report & known limitations | QA Engineer | P7-T04 | ⚪ Not Started | | |
+| P8-T04 | Privacy/backup explanation & user guide | PM | P8-T01 | ⚪ Not Started | | |
 
 ---
 
