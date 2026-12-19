@@ -1,5 +1,6 @@
 package com.smartfinance.planner.di.modules
 
+import com.smartfinance.planner.domain.common.TransactionRunner
 import com.smartfinance.planner.domain.planner.KnapsackEngine
 import com.smartfinance.planner.domain.planner.usecase.GeneratePlanUseCase
 import com.smartfinance.planner.domain.planner.usecase.ConfirmPurchaseUseCase
@@ -31,6 +32,7 @@ object DomainModule {
     @Singleton
     fun provideConfirmPurchaseUseCase(
         reqRepo: RequirementRepository,
-        balRepo: BalanceRepository
-    ): ConfirmPurchaseUseCase = ConfirmPurchaseUseCase(reqRepo, balRepo)
+        balRepo: BalanceRepository,
+        transactionRunner: TransactionRunner
+    ): ConfirmPurchaseUseCase = ConfirmPurchaseUseCase(reqRepo, balRepo, transactionRunner)
 }

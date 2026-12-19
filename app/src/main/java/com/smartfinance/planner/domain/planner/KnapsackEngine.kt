@@ -18,6 +18,13 @@ import kotlin.math.min
  */
 class KnapsackEngine {
 
+    companion object {
+        /** PRD §7.7 / performance: budget ceiling in rupees keeps the 1D DP bounded. */
+        const val MAX_BUDGET_RUPEES = 50_000
+        /** PRD FR-PLAN-08: items with price <= 0 are invalid and excluded (with warning). */
+        const val MIN_UNIT_PRICE_RUPEES = 1
+    }
+
     private val PRIORITY_WEIGHTS = mapOf(
         Priority.CRITICAL to 1000,
         Priority.HIGH to 500,
@@ -44,6 +51,18 @@ class KnapsackEngine {
         val n = input.items.size
         val budget = input.usableBalance
 
+        // PRD §7.7 budget ceiling: keep the 1D DP bounded; do not allocate a paise-scale array.
+        if (budget > MAX_BUDGET_RUPEES) {
+            return PlanOutput(
+                strategy = input.strategy,
+                selectedItems = emptyList(),
+                totalCost = 0,
+                remainingBalance = budget,
+                explanation = "Budget ₹$budget exceeds the supported maximum of ₹$MAX_BUDGET_RUPEES. Plan skipped.",
+                perItemReasons = emptyMap()
+            )
+        }
+
         if (budget <= 0 || n == 0) {
             return PlanOutput(
                 strategy = input.strategy,
@@ -51,6 +70,24 @@ class KnapsackEngine {
                 totalCost = 0,
                 remainingBalance = budget,
                 explanation = "No items to plan or zero budget.",
+                perItemReasons = emptyMap()
+            )
+        }
+
+        // PRD FR-PLAN-08: exclude items with unitPrice <= 0 (invalid price) with a warning,
+        // rather than crashing on affordabilityScore division or silently discarding valid items.
+        val validItems = input.items.filter { it.unitPrice >= MIN_UNIT_PRICE_RUPEES }
+        val excluded = input.items.filter { it.unitPrice < MIN_UNIT_PRICE_RUPEES }
+        if (validItems.isEmpty()) {
+            return PlanOutput(
+                strategy = input.strategy,
+                selectedItems = emptyList(),
+                totalCost = 0,
+                remainingBalance = budget,
+                explanation = buildString {
+                    append("No valid items to plan (all prices are 0 or negative).")
+                    if (excluded.isNotEmpty()) append(" Excluded: ${excluded.joinToString { it.name }}")
+                },
                 perItemReasons = emptyMap()
             )
         }
@@ -66,8 +103,8 @@ class KnapsackEngine {
         // choice[b] = (itemIndex, qtyAdded) that led to dp[b]
         val choice = Array<Pair<Int, Int>>(budget + 1) { Pair(-1, 0) }
 
-        for (itemIdx in input.items.indices) {
-            val item = input.items[itemIdx]
+        for (itemIdx in validItems.indices) {
+            val item = validItems[itemIdx]
             val unitCost = item.unitPrice
             val maxQty = item.requiredQuantity - item.purchasedUnits
             if (maxQty <= 0) continue
@@ -132,7 +169,7 @@ class KnapsackEngine {
         // For this implementation, we'll use a simpler but correct approach:
         // Process items with binary splitting and track selections in a 2D array
 
-        return reconstructSolution(input, budget, bestB, dp)
+        return reconstructSolution(input, budget, bestB, dp, excluded)
     }
 
     private fun isBetter(a: State, b: State): Boolean {
@@ -159,70 +196,69 @@ class KnapsackEngine {
         input: PlanInput,
         budget: Int,
         bestB: Int,
-        dp: Array<State>
+        dp: Array<State>,
+        excluded: List<PlanItem>
     ): PlanOutput {
-        // Since we don't have full selection tracking, we'll do a second pass
-        // that actually tracks which items were selected at each budget for each item
-        // Use 2D array: selected[itemIdx][budget] = qty
-        // Memory: n * budget, but budget ≤ 50000, n ≤ 100 → 5M ints ~20MB, acceptable
+        // PRD FR-PLAN-08: exclude invalid (price<=0) items from reconstruction too.
+        val items = input.items.filter { it.unitPrice >= MIN_UNIT_PRICE_RUPEES }
+        val n = items.size
 
-        val n = input.items.size
-        val selected = Array<IntArray>(n) { IntArray(budget + 1) { 0 } }
+        // 2D DP over full State so reconstruction applies the SAME lexicographic
+        // isBetter as the selection pass — no value-only divergence on ties.
+        val dp2 = Array(n + 1) { Array(budget + 1) { State(Int.MIN_VALUE, 0, 0, 0, Long.MAX_VALUE) } }
+        dp2[0][0] = State(0, 0, 0, 0, Long.MAX_VALUE)
 
-        // Re-run DP with tracking
-        val dp2 = Array<IntArray>(n + 1) { IntArray(budget + 1) { Int.MIN_VALUE } }
-        dp2[0][0] = 0
+        // choice[i][b] = (qtyTaken) chosen at item i for budget b
+        val choice = Array(n + 1) { IntArray(budget + 1) { 0 } }
 
         for (i in 1..n) {
-            val item = input.items[i - 1]
+            val item = items[i - 1]
             val unitCost = item.unitPrice
             val maxQty = item.requiredQuantity - item.purchasedUnits
             val valuePerUnit = computeValuePerUnit(item, input.strategy)
 
-            // Copy previous row
-            for (b in 0..budget) {
-                dp2[i][b] = dp2[i - 1][b]
-            }
+            // Copy previous row (inherit best state).
+            for (b in 0..budget) dp2[i][b] = dp2[i - 1][b]
 
             if (maxQty <= 0) continue
 
-            // Bounded knapsack with binary splitting for efficiency
-            var k = 1
-            var remaining = maxQty
-            while (remaining > 0) {
-                val take = min(k, remaining)
-                val weight = take * unitCost
-                val value = take * valuePerUnit
-
+            // Bounded knapsack with direct qty loop (correct for backtracking) and full
+            // State comparison via isBetter so reconstruction matches selection exactly.
+            for (q in 1..maxQty) {
+                val weight = q * unitCost
+                if (weight > budget) break
+                val value = q * valuePerUnit
                 for (b in budget downTo weight) {
-                    if (dp2[i - 1][b - weight] != Int.MIN_VALUE) {
-                        val newVal = dp2[i - 1][b - weight] + value
-                        if (newVal > dp2[i][b]) {
-                            dp2[i][b] = newVal
-                            selected[i - 1][b] = take
-                        }
+                    val prev = dp2[i - 1][b - weight]
+                    if (prev.value == Int.MIN_VALUE) continue
+                    val cand = State(
+                        value = prev.value + value,
+                        cost = prev.cost + weight,
+                        needCount = prev.needCount + (if (item.needWant == NeedWant.NEED) q else 0),
+                        itemCount = prev.itemCount + 1,
+                        maxItemId = maxOf(prev.maxItemId, item.id)
+                    )
+                    if (isBetter(cand, dp2[i][b])) {
+                        dp2[i][b] = cand
+                        choice[i][b] = q
                     }
                 }
-                remaining -= take
-                k *= 2
             }
         }
 
-        // Find best budget in last row
+        // Best state in last row using the SAME isBetter rule.
         var bestB2 = 0
         for (b in 1..budget) {
-            if (dp2[n][b] > dp2[n][bestB2]) {
-                bestB2 = b
-            }
+            if (isBetter(dp2[n][b], dp2[n][bestB2])) bestB2 = b
         }
 
-        // Backtrack to find selected quantities
+        // Backtrack to recover selected quantities.
         val selectedItems = mutableListOf<SelectedItem>()
         var b = bestB2
         for (i in n downTo 1) {
-            val qty = selected[i - 1][b]
+            val qty = choice[i][b]
             if (qty > 0) {
-                val item = input.items[i - 1]
+                val item = items[i - 1]
                 selectedItems.add(SelectedItem(
                     requirementId = item.id,
                     name = item.name,
@@ -235,7 +271,9 @@ class KnapsackEngine {
             }
         }
 
-        val totalCost = budget - b
+        // Total spent = best reachable budget minus leftover after backtracking.
+        // (Using `budget` here would over-report cost when the optimum doesn't spend everything.)
+        val totalCost = bestB2 - b
         val remainingBalance = budget - totalCost
         val explanation = generateExplanation(input, selectedItems, totalCost, remainingBalance)
         val perItemReasons = generatePerItemReasons(input, selectedItems)

@@ -22,7 +22,14 @@ class GeneratePlanUseCase @Inject constructor(
 
     suspend fun execute(overrideBalance: Long? = null, strategy: PlanStrategy = PlanStrategy.BALANCED): PlanOutput {
         val balance = balanceRepo.getBalance()
-        val usableBalance = (overrideBalance ?: balance.currentAmount) / 100 // paise to rupees
+        // True, unclamped available balance in paise (SIMPLE row or LEDGER sum, per getBalance()).
+        val actualBalancePaise = overrideBalance ?: balance.currentAmount
+        val actualBalanceRupees = actualBalancePaise / 100
+
+        // Paise -> rupees at the DP boundary. Integer division is safe because the
+        // knapsack works in rupees. The DP is hard-clamped to the supported ₹50,000
+        // ceiling (PRD §7.7) to keep DP memory bounded; see the cap note below.
+        val dpBudgetRupees = actualBalanceRupees.coerceAtMost(KnapsackEngine.MAX_BUDGET_RUPEES.toLong()).toInt()
 
         val activeReqs = requirementRepo.observePlannable().first()
 
@@ -30,7 +37,10 @@ class GeneratePlanUseCase @Inject constructor(
             PlanItem(
                 id = req.id,
                 name = req.name,
-                unitPrice = (req.expectedPrice / 100).toInt(), // paise to rupees
+                // expectedPrice is paise; convert to rupees for the DP (floor division).
+                // Items with expectedPrice<=0 are excluded by observePlannable AND re-checked
+                // by KnapsackEngine (FR-PLAN-08); a 0-rupee item here would be excluded there.
+                unitPrice = (req.expectedPrice / 100).toInt(),
                 requiredQuantity = req.quantity,
                 purchasedUnits = req.purchasedUnits,
                 priority = req.priority,
@@ -39,11 +49,25 @@ class GeneratePlanUseCase @Inject constructor(
         }
 
         val input = PlanInput(
-            usableBalance = usableBalance.toInt(),
+            usableBalance = dpBudgetRupees,
             items = items,
             strategy = strategy
         )
 
-        return engine.solve(input)
+        val plan = engine.solve(input)
+
+        // Honest ceiling handling: when the real balance exceeds the ₹50,000 DP cap, run
+        // DP on 50_000 but report the FULL remaining balance and surface an explicit notice.
+        // (Remaining balance is not silently hidden or mis-reported.)
+        return if (actualBalanceRupees > KnapsackEngine.MAX_BUDGET_RUPEES) {
+            val cappedTotalCost = plan.totalCost.toLong()
+            val trueRemainingBalance = (actualBalanceRupees - cappedTotalCost).toInt()
+            plan.copy(
+                remainingBalance = trueRemainingBalance,
+                explanation = plan.explanation + "\nNote: planning was capped at the ₹${KnapsackEngine.MAX_BUDGET_RUPEES} optimizer limit because the available balance (₹$actualBalanceRupees) exceeds it; remainingBalance reflects the full available balance (₹$trueRemainingBalance)."
+            )
+        } else {
+            plan
+        }
     }
 }
