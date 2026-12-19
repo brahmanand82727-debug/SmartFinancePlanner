@@ -1,7 +1,8 @@
-import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.settings
+import androidx.lifecycle.viewModelScope
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -179,7 +180,7 @@ fun SettingsRow(
     value: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     valueColor: androidx.compose.ui.graphics.Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-    action: () -> Unit = {}
+    action: @Composable () -> Unit = {}
 ) {
     val hasAction = remember { action != {} }
     Row(
@@ -194,7 +195,7 @@ fun SettingsRow(
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
         Text(text = value, fontSize = 14.sp, color = valueColor)
         if (hasAction) {
-            androidx.compose.material3.Icon(Icons.Filled.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+            action()
         }
     }
 }

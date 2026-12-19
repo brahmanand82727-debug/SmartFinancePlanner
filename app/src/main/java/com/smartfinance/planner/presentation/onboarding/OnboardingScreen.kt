@@ -1,5 +1,5 @@
-import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.onboarding
+import androidx.lifecycle.viewModelScope
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import kotlinx.coroutines.launch
 import com.smartfinance.planner.presentation.common.composables.PrimaryButton
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
@@ -73,7 +74,7 @@ fun OnboardingScreen(
                     value = balanceText,
                     onValueChange = {
                         balanceText = it
-                        viewModel.setOpeningBalance(it)
+                        viewModel.updateOpeningBalance(it)
                     },
                     label = { Text("Opening Balance (₹)") },
                     leadingIcon = { Icon(Icons.Default.CurrencyRupee, contentDescription = "Rupees") },

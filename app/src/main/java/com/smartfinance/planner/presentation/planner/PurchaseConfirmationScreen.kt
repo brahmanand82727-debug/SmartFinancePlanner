@@ -1,5 +1,5 @@
-import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.planner
+import androidx.lifecycle.viewModelScope
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.width
@@ -183,7 +183,7 @@ fun renderPurchaseConfirmation(
                                         label = { Text("Bought qty", fontSize = 10.sp) },
                                         modifier = Modifier.width(80.dp).fillMaxWidth().weight(1f),
                                         singleLine = true,
-                                        keyboardOptions = androidx.compose.ui.text.input.KeyboardType.Number
+                                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
                                     )
                                     OutlinedTextField(
                                         value = item.unitPrice.toString(),
@@ -194,7 +194,7 @@ fun renderPurchaseConfirmation(
                                         label = { Text("Actual ₹/unit", fontSize = 10.sp) },
                                         modifier = Modifier.width(100.dp).fillMaxWidth().weight(1f),
                                         singleLine = true,
-                                        keyboardOptions = androidx.compose.ui.text.input.KeyboardType.Number
+                                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
                                     )
                                 }
                             }

@@ -1,5 +1,5 @@
-import androidx.lifecycle.viewModelScope
 package com.smartfinance.planner.presentation.requirements
+import androidx.lifecycle.viewModelScope
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

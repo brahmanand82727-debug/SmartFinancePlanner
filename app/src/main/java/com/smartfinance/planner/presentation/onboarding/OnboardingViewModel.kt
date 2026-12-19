@@ -21,7 +21,7 @@ class OnboardingViewModel @Inject constructor(
     var openingBalance by mutableStateOf<String>("")
         private set
 
-    fun setOpeningBalance(balance: String) {
+    fun updateOpeningBalance(balance: String) {
         openingBalance = balance
     }
 
