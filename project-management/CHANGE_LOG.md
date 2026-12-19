@@ -21,6 +21,8 @@
 | CHG-002 | 2026-12-17 | PM (derived) | Consolidated requirement IDs from R-001-R-012 (brief) + derived R-013-R-085 | Documentation only | ✅ Auto-approved | 🟢 Done | REQUIREMENTS_LOG.md |
 | CHG-017 | 2026-12-19 | PM | Locked green debug build into git on fix/debug-build: commit 00e4830 (7 UI/VM files) + 5a71aea (wrapper HTTPS) + tag milestone-green-debug-apk; clean status | Source control | ✅ PM-approved (this task) | 🟢 Done | PROJECT_STATUS.md |
 | CHG-018 | 2026-12-19 | PM | Updated project-management docs (PROJECT_STATUS, CHANGE_LOG, TASK_BOARD, RISKS_AND_ISSUES) with verified green-build evidence; marked unit tests / PRD audit / device QA as NOT YET VERIFIED | Documentation only | ✅ PM-approved (this task) | 🟢 Done | All project-management/*.md |
+| CHG-019 | 2026-12-19 | PM | Locked Phase 7A in Git: commit 26a8379 "fix: Phase 7A core financial logic, atomic rollback, knapsack determinism, and 40 unit tests" (14 files: 9 prod/test-main+runner, 5 test) + lightweight tag milestone-phase7a-core-tests on fix/phase7a-core-logic-tests; clean status | Source control + Phase 7A core logic | ✅ PM-approved (this task) | 🟢 Done | PROJECT_STATUS.md, TASK_BOARD.md |
+| CHG-020 | 2026-12-19 | PM | Updated project-management docs (PROJECT_STATUS, CHANGE_LOG, TASK_BOARD, RISKS_AND_ISSUES) with verified Phase 7A evidence: 40 JUnit4 passing (Knapsack 16, Confirm 13, GeneratePlan 7, BalanceImpl 4); resolved issues (mode-aware observe/getBalance, atomic throw-on-abort rollback, honest ₹50,000 ceiling, paise formatting); kept NOT YET VERIFIED (Room instrumented/device rollback, Phase 7B stubs, Phase 8 device QA) | Documentation only | ✅ PM-approved (this task) | 🟢 Done | All project-management/*.md |
 
 ---
 
@@ -63,3 +65,4 @@
 |---------|------|-------|-------------|
 | 0.1.0 | 2026-12-17 | 0 | Initial project setup from provided documents |
 | 0.2.0 | 2026-12-19 | 6 | Green debug build verified (compile 0 errors, assemble OK, APK 17,635,455 bytes); docs updated with verified evidence + NOT-YET-VERIFIED markers |
+| 0.3.0 | 2026-12-19 | 7A | Phase 7A locked: commit 26a8379 + tag milestone-phase7a-core-tests; 40 unit tests passing (0 failed/0 skipped); docs updated with verified Phase 7A evidence; Phase 7B stubs + Room/device/Phase 8 verification explicitly NOT YET VERIFIED |

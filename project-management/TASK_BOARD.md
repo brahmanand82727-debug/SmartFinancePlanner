@@ -2,7 +2,7 @@
 
 **Project:** Smart Finance & Purchase Planner
 **Last Updated:** 2026-12-19
-**Phase:** 6 - MVP Implementation (green debug build verified; QA not started)
+**Phase:** 6 - MVP Implementation (green build verified; Phase 7A unit tests 40 passing; Phase 7B stubs)
 
 ---
 
@@ -41,7 +41,7 @@
 | Git lock | ✅ | commits 00e4830, 5a71aea; tag milestone-green-debug-apk; clean status |
 | Toolchain | ✅ no downgrade | AGP 8.5.2, Kotlin 2.0.20, KSP 2.0.20-1.0.25, Hilt 2.52, Room 2.6.1, Gradle 8.14.3, OpenJDK 21 (target 17) |
 
-**NOT YET VERIFIED:** Unit tests (0 files) · PRD business-logic audit (read-only audit run, compliance not verified) · physical-device QA.
+**NOT YET VERIFIED:** Room instrumented/real-device persistence & rollback · Phase 7B (export/import/delete-all — stubs only, read-only audit done) · physical-device QA.
 
 ---
 
@@ -115,14 +115,19 @@
 
 ---
 
-## Phase 7: QA & Hardening (Not Started — 0 unit tests)
+## Phase 7: QA & Hardening (Unit tests DONE — 40 passing; Room/device ⏳)
 
 | Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
 |---------|------|------------------|--------------|--------|--------|----------|
-| P7-T01 | Unit test optimizer (all T-001 to T-012) | QA Engineer | P6-T04 | ⚪ Not Started (0 test files) | | NOT YET WRITTEN |
-| P7-T02 | Data persistence tests | QA Engineer | P6-T03 | ⚪ Not Started | | NOT YET WRITTEN |
+| P7-T01 | Unit test optimizer (all T-001 to T-012) | QA Engineer | P6-T04 | 🟢 Done | KnapsackEngineTest (16) | 16 passing / 0 failing |
+| P7-T01b | Purchase confirmation & balance logic tests | QA Engineer | P6-T03, P6-T06 | 🟢 Done | ConfirmPurchaseUseCaseTest (13) | 13 passing / 0 failing |
+| P7-T01c | Generate-plan & ceiling/format tests | QA Engineer | P6-T03, P6-T04 | 🟢 Done | GeneratePlanUseCaseTest (7) | 7 passing / 0 failing |
+| P7-T01d | Balance observe/getBalance mode tests | QA Engineer | P6-T03 | 🟢 Done | BalanceRepositoryImplTest (4) | 4 passing / 0 failing |
+| P7-T01e | Phase 7A commit + tag + docs | PM | P7-T01..01d | 🟢 Done | commit 26a8379, tag milestone-phase7a-core-tests | locked, clean status |
+| P7-T02 | Room persistence & rollback verification (instrumented/real-device) | QA Engineer | P7-T01e | ⏳ Not Started (verified only at fake-runner level) | | NOT YET RUN |
 | P7-T03 | UI & regression tests | QA Engineer | P6-T07 | ⚪ Not Started | | NOT YET WRITTEN |
-| P7-T04 | Emulator & device testing | QA Engineer | P7-T01 | ⚪ Not Started | | NOT YET RUN |
+| P7-T04 | Emulator & device testing | QA Engineer | P7-T02 | ⚪ Not Started | | NOT YET RUN |
+| P7-T05 | Phase 7B: Local JSON Export/Import & Delete All Data | Data Specialist + Android Dev | PM audit approval | ⏳ Not Started (stubs only; read-only audit done) | SettingsViewModel/SettingsScreen stubs | NOT YET IMPLEMENTED |
 
 ---
 

@@ -20,6 +20,7 @@
 | RSK-008 | **No AVD + unknown device access** - Cannot validate APK on real Android environment | Testing | High | High | 9 | Priority: create AVD in Phase 1; confirm user device availability for testing | PM / Build Engineer | 🟡 Open |
 | RSK-009 | **Financial calculation correctness** - Bugs could mislead user's spending decisions | Functional | Low | Critical | 8 | Deterministic engine only; exhaustive unit tests; independent verification; no LLM arithmetic | Budget Logic + QA | 🟡 Open |
 | RSK-010 | **Data loss risk** - Crashes/interrupted edits could lose user financial data | Reliability | Medium | High | 6 | Room with transactions; auto-save; backup/export; crash recovery testing | Data Specialist + QA | 🟡 Open |
+| RSK-011 | **Phase 7B import/restore atomicity & data-loss risk** - Import/restore (replace vs merge) and Delete All Data must be atomic and rollback-safe; a failed restore must not corrupt existing data | Reliability | Medium | High | 6 | Atomic DB transactions for restore; validation before write; confirmation for delete; keep export/import behind tests (T-DATA-*) | Data Specialist + QA | 🟡 Open |
 
 ---
 
@@ -32,9 +33,12 @@
 | ISS-003 | **Physical device status unknown** - ADB shows no devices currently | High | 🟡 Open | PM | Ask user to connect device / enable USB debugging |
 | ISS-004 | **Project documents have conflicting requirement IDs** - R-001 to R-012 in brief, plus derived R-013+ | Low | 🟢 Resolved | PM | Consolidated in REQUIREMENTS_LOG.md with unified numbering |
 | ISS-005 | **Meeting reminders & person notes (R-011) scope unclear** | Medium | 🟡 Open | PM | Add to Phase 1 questions (DEC-012) |
-| ISS-006 | **No automated unit tests** - 0 test files; compile-green build has no test coverage | High | 🟡 Open | QA Engineer | Write unit tests for core logic (knapsack, ledger, export/import) after audit |
-| ISS-007 | **PRD business-logic compliance not yet verified** - paise/rupees, double-counting, partial purchase, knapsack edge cases, export/import unaudited | High | 🟡 Open | Budget Logic + QA | Complete read-only audit, then formal verification |
+| ISS-006 | **Automated unit tests** — Phase 7A added 40 passing JUnit4 tests (KnapsackEngineTest 16, ConfirmPurchaseUseCaseTest 13, GeneratePlanUseCaseTest 7, BalanceRepositoryImplTest 4); 0 failed/0 skipped; locked in commit 26a8379 + tag milestone-phase7a-core-tests | High | 🟢 Resolved (unit coverage) | QA Engineer | 40 passing tests committed; Room instrumented/device rollback still open (see ISS-009) |
+| ISS-007 | **PRD business-logic core compliance** — core logic (mode-aware balance, atomic throw-on-abort rollback, honest ₹50,000 ceiling, paise formatting, unified knapsack tie-breaking) verified by Phase 7A unit tests and locked (26a8379); Room instrumented/real-device persistence & rollback NOT yet verified | High | 🟢 Resolved (core logic) / ⏳ runtime | Budget Logic + QA | Core logic locked; Room instrumented + device rollback to be run |
 | ISS-008 | **Physical-device QA not performed** - green debug APK built but not run on device | Medium | 🟡 Open | QA Engineer | Install app-debug.apk on device and smoke-test |
+| ISS-009 | **Room instrumented/real-device persistence & rollback not verified** — throw-on-abort rollback verified at fake-runner/use-case level, but real Room `withTransaction` rollback not yet run on device/instrumented test | High | 🟡 Open | QA Engineer / Data Specialist | Room instrumented rollback test (insert+abort multi-item) before Phase 7B sign-off |
+| ISS-010 | **Phase 7B export/import/delete-all stubs** — SettingsViewModel returns canned values and UI rows are TODO; Local JSON Export/Import & Delete All Data not yet implemented | High | 🟡 Open | Data Specialist + Android Dev | Implement after PM approves read-only audit (per PRD FR-DATA-02/03/05 + DATABASE.md); no Room schema version change |
+| ISS-011 | **Phase 8 physical-device APK install/QA not done** — debug APK built (17,635,455 bytes) but not installed/run on device | Medium | 🟡 Open | QA Engineer / Build Engineer | Install and smoke-test on a physical device |
 
 ---
 

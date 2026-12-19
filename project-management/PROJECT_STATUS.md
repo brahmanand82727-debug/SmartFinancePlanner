@@ -15,14 +15,14 @@
 | 0 | Environment & Profile Audit | ✅ Done | 100% |
 | 1 | Requirements Discovery | ✅ Done | 100% (doc complete) |
 | 2 | Product Definition (PRD) | 🟡 Ready for Review | 100% (doc complete) |
-| 3 | Calculation Design | 🔵 In Progress (audit) | ~20% (read-only audit run) |
+| 3 | Calculation Design | 🟢 Implemented (core logic verified) | 100% (KnapsackEngine verified) |
 | 4 | UI/UX Design | 🔵 In Progress (build exists) | ~50% (compiles/renders not device-verified) |
 | 5 | Architecture | 🟢 Implemented (code compiles) | ~80% (not formally reviewed) |
 | 6 | MVP Implementation | 🟢 Green build (compile+assemble) | Build ✅ / Runtime ⏳ |
-| 7 | QA & Hardening | ⏳ Not Started (0 unit tests) | 0% |
+| 7 | QA & Hardening | 🟢 Unit tests DONE (40 passing) · Room/device ⏳ | ~50% |
 | 8 | APK & Handoff | 🟢 Debug APK built (not device-delivered) | Build ✅ / Handoff ⏳ |
 
-> Note: Phases 3–8 now have real implementation/compile artifacts from the `fix/debug-build` branch. The phased statuses above are descriptive of *code presence*; formal design/architecture review and QA remain pending.
+> Phase 7A core logic fixes (balance reconciliation, atomic rollback, knapsack determinism, honest ₹50,000 ceiling, paise formatting) are COMMITTED and locked (commit `26a8379`, tag `milestone-phase7a-core-tests`) on branch `fix/phase7a-core-logic-tests`, with 40 passing JUnit4 unit tests. Room instrumented/real-device persistence & rollback and Phase 8 physical-device QA remain NOT YET VERIFIED.
 
 ---
 
@@ -44,30 +44,38 @@
 
 ---
 
-## NOT YET VERIFIED (explicitly pending)
+## Verified Phase 7A Core Logic (2026-12-19, branch fix/phase7a-core-logic-tests)
 
-- ⏳ **Unit tests** — 0 test files present; none written/run.
-- ⏳ **PRD business-logic audit** — read-only audit of core logic initiated (paise vs rupees, double-counting, partial purchase, knapsack edge cases, export/import); findings reported but compliance NOT yet formally verified.
-- ⏳ **Physical device QA** — no on-device verification performed for this build.
+- ✅ **40 JUnit4 unit tests passing (0 failed, 0 skipped):**
+  - KnapsackEngineTest: 16
+  - ConfirmPurchaseUseCaseTest: 13
+  - GeneratePlanUseCaseTest: 7
+  - BalanceRepositoryImplTest: 4
+- ✅ **Git lock:** commit `26a8379` "fix: Phase 7A core financial logic, atomic rollback, knapsack determinism, and 40 unit tests"; tag `milestone-phase7a-core-tests`; clean status.
+- ✅ **Resolved core logic issues:**
+  - Mode-aware `observeBalance()`/`getBalance()` (SIMPLE vs LEDGER); `computeLedgerBalance()` SQL (+INCOME − EXPENSE + ADJUSTMENT, ADJUSTMENT stored signed) confirmed.
+  - Atomic `TransactionRunner` with throw-on-abort rollback (`ConfirmationAbortException`) so multi-item failures roll back prior items; paise formatting fixed (1005 → ₹10.05).
+  - Honest ₹50,000 PRD §7.7 ceiling: DP clamped at 50,000 but `remainingBalance` reflects the full balance with an explicit cap notice.
+  - Unified Knapsack tie-breaking (DP state selection == reconstruction) and zero/negative price handling.
 
----
+### NOT YET VERIFIED (explicitly pending)
 
-## Current Blockers
+- ⏳ **Room instrumented / real-device persistence & rollback verification** — the throw-on-abort rollback is verified at the fake-runner/use-case level; real Room `withTransaction` rollback not yet run on a device/instrumented test.
+- ⏳ **Phase 7B (Local Export/Import & Delete All Data)** — currently STUBBED (SettingsViewModel returns canned values; UI rows are TODO). Read-only pre-implementation audit performed; no code written.
+- ⏳ **Phase 8 physical-device APK installation & QA** — debug APK built but not installed/run on a device.
 
-1. **QA pending** — unit tests, PRD business-logic compliance verification, and physical-device QA are all not yet performed.
-2. **PRD approval** — user review of PRD.md still required before Phase 2+ formal sign-off (PRD doc is complete).
+### Current Blockers
 
----
+1. **Runtime/device verification pending** — Room persistence/rollback and device QA not yet performed on real/instrumented environments.
+2. **Phase 7B implementation pending** — export/import/delete-all are stubs; needs implementation after PM approves the audit.
 
-## Next Milestone
+### Next Milestone
 
-**QA Kickoff** — write automated unit tests for core logic (knapsack, balance/ledger, export/import) once the read-only audit findings are reviewed.
+**Phase 7B kickoff** — implement Local JSON Export/Import and Delete All Data (per PRD FR-DATA-02/03/05 and the read-only audit), then Room instrumented rollback test and device QA.
 
----
-
-## Key Metrics
+### Key Metrics
 - **Requirements Logged:** 85 (R-001 through R-085 + T-001 through T-012)
 - **Decisions Made:** 10 approved, 5 pending (post-MVP)
 - **Green Debug Build:** ✅ verified 2026-12-19 (compile 0 errors, assemble OK, APK 17,635,455 bytes)
-- **Unit tests:** 0 (not yet written)
+- **Unit tests:** ✅ 40 passing / 0 failed / 0 skipped (Phase 7A locked, commit 26a8379)
 - **Future Modules Preserved:** Meeting Reminders, Person Notes, Cloud Sync, Multi-Currency, Household Budgets
