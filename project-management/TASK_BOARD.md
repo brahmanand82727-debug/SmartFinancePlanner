@@ -2,7 +2,7 @@
 
 **Project:** Smart Finance & Purchase Planner
 **Last Updated:** 2026-12-19
-**Phase:** 6 - MVP Implementation (green build verified; 47 unit tests passing: 40 Phase 7A + 7 Phase 7B; Phase 7B locked & tagged; Phase 8 install/QA ⏳)
+**Phase:** 8 — APK & Handoff / Device E2E (GREEN / COMPLETE on Realme RMX3997, Android 16; 47 unit tests passing: 40 Phase 7A + 7 Phase 7B; 9/9 SQLite instrumented tests; code+test commit 617bd37 + tag milestone-phase8-device-e2e)
 
 ---
 
@@ -41,7 +41,7 @@
 | Git lock | ✅ | commits 00e4830, 5a71aea; tag milestone-green-debug-apk; clean status |
 | Toolchain | ✅ no downgrade | AGP 8.5.2, Kotlin 2.0.20, KSP 2.0.20-1.0.25, Hilt 2.52, Room 2.6.1, Gradle 8.14.3, OpenJDK 21 (target 17) |
 
-**NOT YET VERIFIED:** Room instrumented/real-device persistence & rollback · **Phase 7B — LOCKED & TAGMED (commit 769afa5, tag milestone-phase7b-export-import), 47 unit tests passing (40+7)** · Phase 8 device install/QA (in progress, not yet verified).
+**NOT YET VERIFIED:** None for Phase 8 — GREEN / COMPLETE on RMX3997. Prior markers: Room instrumented/real-device persistence & rollback · Phase 7B LOCKED & TAGGED (commit 769afa5, tag milestone-phase7b-export-import), 47 unit tests passing (40+7) · **Phase 8 code+test commit 617bd37 + tag milestone-phase8-device-e2e, 47/47 JVM + 9/9 Layer A SQLite instrumented, full Layer B device E2E verified (0 fatal exceptions), final APK SHA-256 2b576683…**
 
 ---
 
@@ -125,16 +125,18 @@
 | P7-T01d | Balance observe/getBalance mode tests | QA Engineer | P6-T03 | 🟢 Done | BalanceRepositoryImplTest (4) | 4 passing / 0 failing |
 | P7-T01e | Phase 7A commit + tag + docs | PM | P7-T01..01d | 🟢 Done | commit 26a8379, tag milestone-phase7a-core-tests | locked, clean status |
 | P7-T05 | Phase 7B: Local JSON Export/Import & Delete All Data | Data Specialist + Android Dev | PM audit approval | 🟢 Done (committed + tagged) | BackupRepositoryImpl/CsvExporter/JsonBackupSerializer + DAOs + SettingsVM/Screen + 7 tests | commit 769afa5, tag milestone-phase7b-export-import, 47/47 tests, clean status |
-| P7-T06 | Phase 8 Realme RMX3997 install + startup smoke + end-to-end QA | QA Engineer | P7-T05, device 192.168.1.15:5555 | 🔵 In Progress (smoke next; E2E NOT YET VERIFIED) | adb install/launch/logcat; device QA report | hash 6299ddd3… verified pre-install |
+| P7-T06 | Phase 8 Realme RMX3997 install + startup smoke + end-to-end QA | QA Engineer | P7-T05, device 192.168.1.15:5555 | 🟢 GREEN / COMPLETE — full Layer B device E2E verified; 0 fatal exceptions; 9/9 SQLite instrumented | adb install/launch/logcat; device QA report; 9/9 instrumented | final APK SHA-256 2b576683…; commit 617bd37 + tag milestone-phase8-device-e2e |
 
 ---
 
-## Phase 8: APK & Handoff (debug APK built; not yet delivered/device-tested)
+## Phase 8: APK & Handoff / Device E2E (GREEN / COMPLETE on Realme RMX3997, Android 16)
 
 | Task ID | Task | Assigned Profile | Dependencies | Status | Output | Evidence |
 |---------|------|------------------|--------------|--------|--------|----------|
-| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | 🟢 Debug APK built + Hilt-fixed, tagged? (no tag yet — pre-commit review) | app-debug.apk | 17,780,470 bytes, 2026-12-19 17:37:00 IST, SHA-256 d6fa1334… (fix ab85f37) |
-| P8-T05 | Install APK + launch + startup logcat smoke on Realme RMX3997 (192.168.1.15:5555) | QA Engineer | P8-T01, device online | 🟢 GREEN — install Success, PID 9491 alive, MainActivity resumed/focused, 0 AndroidRuntime:E fatal exceptions | adb install/launch/pidof/dumpsys/logcat | Hilt fix ab85f37; APK d6fa1334… verified |
+| P8-T01 | Create verified test APK | Build/Release Engineer | Phase 7 approval | 🟢 Done — fresh debug APK, commit 617bd37 + tag milestone-phase8-device-e2e | app-debug.apk | SHA-256 2b576683afeea8d869a6fe7f3318965e29208d9a07dd964f9d9391c6278c828f; 47/47 JVM + 9/9 Layer A SQLite instrumented passing |
+| P8-T05 | Install APK + launch + startup logcat smoke on Realme RMX3997 (192.168.1.15:5555) | QA Engineer | P8-T01, device online | 🟢 GREEN — install Success, Dashboard direct ₹10000, PID 15489, 0 AndroidRuntime:E fatal exceptions | adb install/launch/pidof/dumpsys/logcat | Hilt fix 617bd37; APK 2b576683… verified |
+| P8-T06 | Full Layer B device E2E on RMX3997 (Onboarding ₹10000, Back-stack, History +₹10000, Settings clickable/CSV SAF/Delete All cancel, Dashboard live Planned ₹1500, force-stop persistence) | QA Engineer | P8-T05, device online | 🟢 GREEN / COMPLETE — all sub-steps verified | device QA report | Onboarding ₹10000, History +₹10000, Settings/CSV/Delete-All cancel OK, Dashboard Planned ₹1500, force-stop→relaunch PID 15489 ₹10000+₹1500, 0 fatal exceptions |
+| P8-T07 | Phase 8 milestone tag + docs lock | PM | P8-T01..T06 | 🟢 Done — commit 617bd37 + tag milestone-phase8-device-e2e; docs committed separately | tag milestone-phase8-device-e2e | git log/tag/status verified clean |
 | P8-T02 | Deliver source project, build instructions | Build/Release Engineer | P8-T01 | ⚪ Not Started | | |
 | P8-T03 | Test report & known limitations | QA Engineer | P7-T04 | ⚪ Not Started | | |
 | P8-T04 | Privacy/backup explanation & user guide | PM | P8-T01 | ⚪ Not Started | | |

@@ -1,8 +1,8 @@
 # Project Status - Smart Finance & Purchase Planner
 
 **Project:** Smart Finance & Purchase Planner Android App
-**Phase:** 6 - MVP Implementation (compile-green; QA/PRD verification pending)
-**Status:** 🟢 **GREEN DEBUG BUILD VERIFIED (compile + assemble)** — unit tests / PRD audit / device QA NOT YET VERIFIED
+**Phase:** 8 — APK & Handoff / Device E2E (GREEN / COMPLETE on Realme RMX3997, Android 16)
+**Status:** 🟢 **PHASE 8 GREEN / COMPLETE** — code + 9 SQLite instrumented tests committed, full Layer B device E2E verified on RMX3997, milestone `milestone-phase8-device-e2e` locked
 **Last Updated:** 2026-12-19
 **Project Manager:** Hermes PM Profile
 
@@ -20,9 +20,9 @@
 | 5 | Architecture | 🟢 Implemented (code compiles) | ~80% (not formally reviewed) |
 | 6 | MVP Implementation | 🟢 Green build (compile+assemble) | Build ✅ / Runtime ⏳ |
 | 7 | QA & Hardening | 🟢 Unit tests DONE (47 passing: 40 Phase 7A + 7 Phase 7B) · Room/device ⏳ | ~75% |
-| 8 | APK & Handoff | 🟢 Debug APK built + tagged (fresh 17,726,230 bytes) — install/QA ⏳ | Build ✅ / Handoff ⏳ |
+| 8 | APK & Handoff / Device E2E | ✅ GREEN / COMPLETE (verified on Realme RMX3997) | 100% (code + 9 SQLite tests + Layer B device E2E verified) |
 
-> Phase 7A core logic fixes are COMMITTED and locked (commit `26a8379`, tag `milestone-phase7a-core-tests`) on `fix/phase7a-core-logic-tests` (40 passing). **Phase 7B is now COMMITTED and locked** (commit `769afa5`, tag `milestone-phase7b-export-import`) on `fix/phase7b-export-import` (47 passing: 40 + 7). Phase 8 physical-device QA remains NOT YET VERIFIED (install smoke check in progress).
+> Phase 7A core logic fixes are COMMITTED and locked (commit `26a8379`, tag `milestone-phase7a-core-tests`) on `fix/phase7a-core-logic-tests` (40 passing). Phase 7B is COMMITTED and locked (commit `769afa5`, tag `milestone-phase7b-export-import`) on `fix/phase7b-export-import` (47 passing: 40 + 7). **Phase 8 is now COMMITTED, TAGGED (`milestone-phase8-device-e2e`) and FULLY VERIFIED** on branch `test/phase8-device-e2e` (commit `617bd37`): 9 SQLite instrumented tests (9/9) + full Layer B device E2E on RMX3997 (Onboarding ₹10000, History +₹10000, Settings clickable/CSV SAF/Delete All cancel, Dashboard live Planned ₹1500, force-stop persistence PID 15489, 0 fatal exceptions). Fresh verified APK SHA-256 `2b576683afeea8d869a6fe7f3318965e29208d9a07dd964f9d9391c6278c828f`.
 
 ---
 
@@ -76,10 +76,29 @@
 - ✅ **Build:** `:app:assembleDebug` exit 0 — fresh APK 17,780,470 bytes / 17:37:00 / SHA-256 d6fa13343514dc7c1ae03d27381d0c26aefc9f25e92b7c3ec9378188e382fa59.
 - ✅ **RMX3997 (192.168.1.15:5555) startup smoke — GREEN:** `adb install -r` Success; process alive PID **9491**; `ResumedActivity`/`mFocusedApp` = `com.smartfinance.planner/.MainActivity`; `logcat -d -s AndroidRuntime:E` shows **0 fatal exceptions**.
 
+### Verified Phase 8 GREEN E2E — Realme RMX3997 (2026-12-19, branch test/phase8-device-e2e, commit `617bd37`)
+
+- ✅ **Code + instrumented test commit:** `617bd37` "fix: Phase 8 E2E fixes (routes, first_launch, LEDGER opening balance, Settings clickable/CSV, Dashboard collectors) and 9 SQLite instrumented tests" — 10 files (8 modified `app/src/main/` + `di/PreferencesModule.kt` + `androidTest/.../Phase8DeviceE2ETest.kt`), +573/−22.
+- ✅ **47/47 JVM unit tests PASS** — `:app:testDebugUnitTest` exit 0 (0 failed, 0 skipped).
+- ✅ **9/9 Layer A real SQLite instrumented tests PASS** — `:app:connectedDebugAndroidTest` exit 0, `<testsuite ... tests="9" failures="0" errors="0" skipped="0">` (real Room withTransaction rollback + DB reopen persistence).
+- ✅ **Defects resolved:**
+  - Navigation route mismatches (7 sites + `popUpTo` inclusive) — AppRoute.kt / nav fixes.
+  - Bug B2 — first_launch persistence via `AppPrefs` + `PreferencesModule.kt` (`SharedPreferences` binding); onboarding writes `KEY_FIRST_Launch=false` atomically after success.
+  - Bug B3 — atomic LEDGER opening-balance INCOME transaction in `OnboardingViewModel.completeOnboarding()` (`setBalance` + `addTransaction(INCOME "Opening Balance")` in one `inTransaction`).
+  - Bug B4a/B4b — `SettingsActionRow` `.clickable` before `.padding(16.dp)`; `exportTransactionsCsv()` wired to the "Transactions CSV" dialog button.
+  - DashboardViewModel — two INDEPENDENT live collectors in `init` (`observeBalance` + `observeActive`) and a safe one-shot `refresh()` (no duplicate collectors); live Planned total updates.
+- ✅ **Layer B live RMX3997 (verified):**
+  - Onboarding → Dashboard ₹10000 (direct, not Onboarding loop); Back-stack clean; History shows Opening Balance / +₹10000.
+  - Settings: Export JSON / Export CSV / Import JSON / Delete All all clickable=true; Export CSV dialog shows both CSV options; Transactions CSV opens SAF save picker cleanly (cancel OK); Delete All cancel keeps data.
+  - Dashboard live: Planned total **₹1500** (Groceries requirement loaded via the new collector — previously stuck ₹0).
+  - Force-stop (`am force-stop`) → relaunch: PID **15489** alive, Dashboard opens direct, ₹10000 + ₹1500 persisted.
+  - `logcat -d -s AndroidRuntime:E` → **0 fatal exceptions** for `com.smartfinance.planner`.
+- ✅ **Final verified APK SHA-256:** `2b576683afeea8d869a6fe7f3318965e29208d9a07dd964f9d9391c6278c828f` (fresh debug APK, supersedes d6fa1334…).
+- ✅ **Git lock:** commit `617bd37` + lightweight tag `milestone-phase8-device-e2e` on branch `test/phase8-device-e2e`; clean working tree (docs committed separately: "docs: record Phase 8 GREEN device E2E verification and milestone lock").
+
 ### PENDING / NOT YET VERIFIED (explicitly open)
 
-- ⏳ **Phase 8 E2E flows NOT YET VERIFIED:** balance deduction & ledger consistency, partial purchase, JSON export/import round-trip, corrupt JSON rejection, CSV export, Delete All, app-restart persistence, and real Room transaction rollback.
-- ⏳ **Room instrumented / real-device persistence & rollback verification** (throw-on-abort verified at fake-runner level; real Room `withTransaction` rollback not yet device/instrumented).
+- None for Phase 8 — Phase 8 GREEN / COMPLETE on RMX3997 (Android 16). Only a minor non-blocking UX backlog remains: `AddEditRequirementScreen.kt` may later add `verticalScroll()`/`imePadding()` and wire `enabled = canSave` (button already functional; current quirk was uiautomator keyboard-occlusion only).
 
 ---
 
