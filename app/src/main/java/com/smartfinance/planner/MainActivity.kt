@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
+import dagger.hilt.android.AndroidEntryPoint
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -36,6 +37,7 @@ import com.smartfinance.planner.presentation.settings.SettingsViewModel
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val prefsName = "SmartFinancePrefs"
