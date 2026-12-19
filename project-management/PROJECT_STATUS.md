@@ -60,14 +60,25 @@
   - Android SAF (`CreateDocument`/`OpenDocument`) with all I/O on `Dispatchers.IO`, UTF-8 explicit, best-effort partial-file cleanup on failure, false-success prevented.
   - `android:allowBackup="false"` (line 7) and **zero** `<uses-permission>`.
   - **FR-DATA-04 (AES-256 password encryption) DEFERRED to v1.1** — not implemented in Phase 7B.
-- ✅ **Verified fresh debug APK:** `app/build/outputs/apk/debug/app-debug.apk`
-  - Size: **17,726,230 bytes (~17M)**
-  - Timestamp: **2026-12-19 16:32:02 +0530 (IST)**
-  - SHA-256: **6299ddd33b00f1526a13f300f2953dee24cadd08271dea5c16b2b485e952927d**
+- ✅ **Verified fresh debug APK (with Hilt startup fix):** `app/build/outputs/apk/debug/app-debug.apk`
+  - Size: **17,780,470 bytes (~17M)**
+  - Timestamp: **2026-12-19 17:37:00 +0530 (IST)**
+  - SHA-256: **d6fa13343514dc7c1ae03d27381d0c26aefc9f25e92b7c3ec9378188e382fa59**
+  - (Prior pre-fix APK: 17,726,230 bytes / 16:32:02 / SHA-256 6299ddd33b00f1526a13f300f2953dee24cadd08271dea5c16b2b485e952927d — crashed at startup, superseded.)
 
-### NOT YET VERIFIED (explicitly pending)
+### Phase 8 Hilt Startup Fix — VERIFIED (2026-12-19, branch fix/phase8-hilt-entrypoint, commit ab85f37)
 
-- ⏳ **Phase 8 Realme RMX3997 end-to-end QA — IN PROGRESS / NOT YET VERIFIED; STARTUP CRASH FOUND (NOT GREEN)**: installed verified-hash APK (sha256 6299ddd3…) via `adb install -r` (Success), launched MainActivity (PID 5897), but logcat shows `FATAL EXCEPTION: main — java.lang.IllegalStateException: Given component holder class com.smartfinance.planner.MainActivity does not implement interface dagger.hilt.internal.GeneratedComponent or interface dagger.hilt.internal.GeneratedComponentManager` (Hilt codegen/build-config, MainActivity.kt:106). End-to-end QA items (balance deduction, partial purchase, SAF export/import round-trip, corrupt JSON rejection, Delete All, SQLite persistence across restart) NOT YET VERIFIED; real Room instrumented rollback not yet run. Requires Hilt build-config fix + new APK (re-hash) before any green device QA.
+- ✅ **Root cause resolved:** `MainActivity.kt` was a plain `ComponentActivity` with no `@AndroidEntryPoint` while calling `hiltViewModel()`. The Hilt plugin generated `Hilt_MainApplication` but not `Hilt_MainActivity`, and the ASM transform left MainActivity as `extends androidx.activity.ComponentActivity` → runtime `IllegalStateException ... does not implement GeneratedComponent/GeneratedComponentManager`.
+- ✅ **Fix:** 2-line change in `app/src/main/java/com/smartfinance/planner/MainActivity.kt` (commit `ab85f37`): added `import dagger.hilt.android.AndroidEntryPoint` and `@AndroidEntryPoint` above `class MainActivity : ComponentActivity()`.
+- ✅ **Hilt codegen verified:** `app/build/generated/ksp/debug/java/com/smartfinance/planner/Hilt_MainActivity.java` generated.
+- ✅ **ASM bytecode verified:** `javap -classpath app/build/intermediates/classes/debug/transformDebugClassesWithAsm/dirs com.smartfinance.planner.MainActivity` → `extends com.smartfinance.planner.Hilt_MainActivity`.
+- ✅ **Unit tests:** `:app:testDebugUnitTest` exit 0 — **47/47 passed (0 failed, 0 skipped)**.
+- ✅ **Build:** `:app:assembleDebug` exit 0 — fresh APK 17,780,470 bytes / 17:37:00 / SHA-256 d6fa13343514dc7c1ae03d27381d0c26aefc9f25e92b7c3ec9378188e382fa59.
+- ✅ **RMX3997 (192.168.1.15:5555) startup smoke — GREEN:** `adb install -r` Success; process alive PID **9491**; `ResumedActivity`/`mFocusedApp` = `com.smartfinance.planner/.MainActivity`; `logcat -d -s AndroidRuntime:E` shows **0 fatal exceptions**.
+
+### PENDING / NOT YET VERIFIED (explicitly open)
+
+- ⏳ **Phase 8 E2E flows NOT YET VERIFIED:** balance deduction & ledger consistency, partial purchase, JSON export/import round-trip, corrupt JSON rejection, CSV export, Delete All, app-restart persistence, and real Room transaction rollback.
 - ⏳ **Room instrumented / real-device persistence & rollback verification** (throw-on-abort verified at fake-runner level; real Room `withTransaction` rollback not yet device/instrumented).
 
 ---
