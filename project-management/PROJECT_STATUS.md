@@ -197,3 +197,35 @@ The earlier "requirements table = 0 rows while Plan showed ₹1200" was **NOT** 
 
 ### Git Lock (hardened)
 - Branch `fix/phase8-retest-bugs`. Code commit: "fix: harden Add/Edit Requirement save flow with isSaving guard, inline error handling, and safe update catch". Docs commit (separate): "docs: record Phase 8 retest hardening and CPH2579 Android 15 verification". New lightweight tag **`milestone-phase8-retest-hardened`** on final HEAD. `milestone-phase8-retest-fixes` and the prior 4 milestone tags left untouched.
+
+---
+
+## Verified Phase 9 Manual UX Polish — CPH2579 (Android 15) — 2026-12-20
+
+Branch `fix/phase9-manual-ux-polish` (from `7dbe13a` = `milestone-phase8-retest-hardened`). Code commit `6b144fb` "fix: Phase 9 UX polish (Requirements search/back, History dropdown, Planner budget priority, Settings rows)" — 12 files, +382/−73.
+
+### The 4 fixes (code)
+1. **Requirements** — search bar + category/status filter + back navigation wired. Search filtering extracted to pure `RequirementViewModel.filterRequirements()` (name/category/status, case-insensitive) and reused by the screen; `seedRequirements()` added for tests. `RequirementListScreen.kt`, `RequirementViewModel.kt`.
+2. **History** — category dropdown anchoring/selection fixed (`HistoryScreen.kt`, +97/−…).
+3. **Planner Results (Priority First)** — initial selection now a budget-fitting prioritized subset instead of selecting all requirements (`PlanResultsScreen.kt`, `PlannerViewModel.kt`, `PlannerInputsScreen.kt`). Toggle remains for including remaining items.
+4. **Settings** — removed back-arrow icons from action/data rows (Export/Import/Delete All/etc.); fixed the non-working Currency row (INR-only, consistent with app rules) (`SettingsScreen.kt`).
+
+### Tests added
+- `GeneratePlanUseCaseTest.kt` — fixed my own paise/rupees test bug (`overrideBalance` is paise; ₹300 budget now correctly picks HIGH ₹250 only, not both).
+- `RequirementViewModelSearchTest.kt` — 5 new unit tests (empty query, case-insensitive name, category/status, no-match, filter+search compose).
+- `RequirementSearchUiTest.kt` — 2 AndroidJUnit4 UI shell tests (search field + Back present; typing doesn't crash). NOTE: a bare Compose `setContent` host in this CI env does not compose LazyColumn items, so the search *filtering logic* is covered deterministically by the unit test, not by item-based UI assertions.
+
+### Verification (real runs, no Gradle/ADB in this commit step)
+- `:app:testDebugUnitTest` — BUILD SUCCESSFUL (all pass, incl. 5 new search + fixed Priority-First test).
+- `:app:connectedDebugAndroidTest` — **11/11 PASS** (9 Phase-8 regressions + 2 new UI shell), exit 0.
+- **CPH2579 (Android 15) smoke:** fresh debug APK installed → onboarding → Dashboard → Requirements: search field + Back present; add "Test" requirement persisted; search "Test" shows it, search "Testzzz" hides the card and shows no-match + "Clear search". 
+- **Input-contamination root note:** an earlier manual "add didn't persist" was NOT an app bug — `adb shell input text` with spaces/stray keyevents corrupted the form (name truncated to "Test", price got "100003"). With clean single-word input the add persisted correctly. No code change needed.
+
+### Final APK
+- Fresh debug APK SHA-256: **`7da09b5d527cddaeab615052e7e45ffb71ad10471d11a23f470677d10d278b3f`** (differs from pre-fix `3ff3ede2…`).
+
+### Git Lock
+- Code commit `6b144fb` (uncommitted-at-time-of-notes → see docs commit for lock). Docs committed separately as "docs: record Phase 9 manual UX verification and milestone lock". New lightweight tag `milestone-phase9-manual-ux-polish` on HEAD. Prior 6 milestone tags left untouched; clean status.
+
+### Not changed
+- No Gradle build / ADB run during this commit step (per instructions). Test evidence above is from the prior verified build (APK SHA-256 `7da09b5d…`).

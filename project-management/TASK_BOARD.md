@@ -193,3 +193,34 @@
 **Verified on CPH2579 (Android 15):** Onboarding ₹10000 · Add Money ₹10500 · Generate Plan results · Dark Theme + cold relaunch · SQLite-proven T9/T10 persistence (id1/id2, ₹1200/Transport/PLANNED) after force-stop+relaunch · `AndroidRuntime:E` empty (0 lines).
 **Final APK SHA-256:** `3ff3ede2c1f21f6a48c8f3d3a33bbaf7dd445bf7e68ef9cb328c6c450c06e50e` (47/47 JVM + assembleDebug exit 0).
 **Git:** code commit "fix: harden Add/Edit Requirement save flow…" + separate docs commit "docs: record Phase 8 retest hardening and CPH2579 Android 15 verification"; new lightweight tag `milestone-phase8-retest-hardened`; `milestone-phase8-retest-fixes` + prior 4 tags untouched.
+
+---
+
+## Phase 9 Manual UX Polish — Status (2026-12-20)
+
+**Scope:** 4 UX fixes committed on `fix/phase9-manual-ux-polish` from `7dbe13a` (`milestone-phase8-retest-hardened`). Code commit `6b144fb` "fix: Phase 9 UX polish (Requirements search/back, History dropdown, Planner budget priority, Settings rows)" — 12 files (+382/−73). Docs commit (separate) records this; new lightweight tag `milestone-phase9-manual-ux-polish`. Prior 6 milestone tags untouched.
+
+### The 4 fixes + verification
+| Fix | What changed | Verified |
+|-----|--------------|----------|
+| Requirements (search/back) | Search bar + filter + back nav; filter extracted to pure `filterRequirements()`; `seedRequirements()` test helper; ui-test dep in build.gradle.kts | ✅ on-device: search "Test" shows, "Testzzz" hides card + no-match + Clear; add persisted |
+| History (category dropdown) | Dropdown anchoring/selection fix | ✅ code + 9 Phase-8 regression instrumented pass |
+| Planner Results (Priority First) | Budget-fitting prioritized subset on generate (toggle for remaining) | ✅ unit: ₹300 budget picks HIGH ₹250 only (fixed paise/rupees test bug) |
+| Settings (rows/Currency) | Removed back-arrow icons from action rows; fixed Currency row (INR-only) | ✅ 11/11 instrumentation (9 reg + 2 UI shell) exit 0 |
+
+### Tests added
+- `RequirementViewModelSearchTest.kt` — 5 new unit tests (empty, case-insensitive, category/status, no-match, compose filter+search).
+- `RequirementSearchUiTest.kt` — 2 UI shell tests (search field + Back present; no crash). NOTE: bare Compose `setContent` host doesn't compose LazyColumn items here → filtering logic covered by unit test, not item-based UI assertions.
+- `GeneratePlanUseCaseTest.kt` — fixed my paise/rupees bug (`overrideBalance` is paise; ₹300 budget correctly picks HIGH ₹250 only).
+
+### Verification
+- Unit: BUILD SUCCESSFUL (all pass).
+- Instrumentation `:app:connectedDebugAndroidTest`: **11/11 PASS** (9 Phase-8 regressions + 2 UI shell), exit 0.
+- CPH2579 (Android 15) smoke: fresh APK → onboarding → Dashboard → Requirements: add "Test" persisted; search filters correctly.
+- **Input-contamination root note:** earlier manual "add didn't persist" was `adb input text` space/stray-keyevent corruption (name→"Test", price→"100003"), NOT an app bug — clean input persisted. No code change.
+
+### Final APK
+- Fresh debug APK SHA-256: **`7da09b5d527cddaeab615052e7e45ffb71ad10471d11a23f470677d10d278b3f`** (differs from pre-fix `3ff3ede2…`).
+
+### Git lock
+- Code commit `6b144fb` + docs commit "docs: record Phase 9 manual UX verification and milestone lock" + lightweight tag `milestone-phase9-manual-ux-polish` on HEAD. Clean status, no temp/stray files. No Gradle/ADB run during commit step (per instructions).
