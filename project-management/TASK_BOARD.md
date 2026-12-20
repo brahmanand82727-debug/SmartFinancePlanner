@@ -254,3 +254,23 @@
 
 ### Git lock
 Code commit `08a0ece` + docs commit "docs: record Phase 9.1 verification and milestone lock" + lightweight tag `milestone-phase9.1-functional-fixes` on final HEAD. Clean status, no Gradle/ADB run during commit step (per instructions). `/tmp/ctxmode_inspect` removed; `/home/pummy/tools/context-mode` retained (external context-mode MCP setup).
+
+---
+
+## Phase 9.3 Purchase Planner Budget-Propagation Fix — Done (2026-12-21)
+
+**Branch:** `fix/phase9.3-planner-results` (base `9e9fc59`). Code commit `c5d2cd2` "fix: Phase 9.3 pass planner budget nav arg to PlanResultsScreen". Docs commit (separate). Lightweight tag `milestone-phase9.3-planner-results` on final HEAD; prior 8 milestone tags untouched.
+
+### Task / status
+| Task | Status | Evidence |
+|------|--------|----------|
+| Fix budget not reaching PlanResults (root cause: fresh hiltViewModel() reset to full balance) | ✅ Done | c5d2cd2 (3 prod files) |
+| Add ViewModel regression test (budget "500" -> overrideBalance 50000 -> MAX_ITEMS) | ✅ Done | PlannerViewModelTest.kt (new) |
+| 69/69 JVM unit tests pass | ✅ Done | :app:testDebugUnitTest exit 0 |
+| Live CPH2579: MAX_ITEMS + PRIORITY_FIRST, Budget ₹500, 10 requirements | ✅ Done | Available ₹500 / Total ₹130 / Remaining ₹370 / 5 items, no over-budget item, both strategies |
+| Update docs (PROJECT_STATUS/CHANGE_LOG/TASK_BOARD/RISKS_AND_ISSUES) + tag | ✅ This commit | see git lock |
+
+### Notes
+- Engine already correct; defect was UI wiring (results VM regenerated on full balance). No engine logic changed.
+- Final APK SHA-256 `0e53c700324e7e33465bc89d1cb9d10e928f28f91d549206b9457dc688c1782d`.
+- No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.

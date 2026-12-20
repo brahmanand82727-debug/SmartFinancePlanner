@@ -130,3 +130,16 @@
 - **Impact:** Low for the History dropdown milestone (it works when navigated to), but it pollutes release logcat and should be cleaned up before release.
 - **Mitigation:** Backlog item — separate task on the onboarding nav restore. **Status:** 🟡 Open (tracked, out of scope for Phase 9.1).
 - **Status note:** P0 Planner ₹5000 math/ordering, P1 Requirements reactive refresh, and P1 History OutlinedButton dropdown are all VERIFIED PASS (live on CPH2579). No new High/Critical risk introduced by Phase 9.1. Final APK SHA-256 `e005dd98005bfe09985db063c6c06a1bcbd204ba08297c66b91d65bb142c7a1f`; 61/61 JVM + 11/11 instrumented (pre-UI-anchor-change run).
+
+---
+
+## Phase 9.3 Planner Budget-Propagation Fix / Residual Risks (2026-12-21)
+
+### Risk closed: budget dropped on Plan Results (MVVM scoping)
+- **Observation:** Entering Budget ₹500 + MAX_ITEMS produced Plan Results with Available ₹1000 (full balance) and a ₹600 item. Root cause: `PlanResultsScreen` owned its own `hiltViewModel()`, so the inputs-screen plan (with budget) was discarded and the fresh VM regenerated on the full balance. Engine was correct (68/68 JVM tests).
+- **Fix:** carry budget (paise, -1 = full balance) as a nav arg; `PlanResultsScreen` regenerates via `LaunchedEffect`. Commit `c5d2cd2`.
+- **Verification:** 69/69 JVM tests; live CPH2579 MAX_ITEMS and PRIORITY_FIRST both Available ₹500 / Total ₹130 / Remaining ₹370 / 5 items, no over-budget item. Final APK SHA-256 `0e53c700324e7e33465bc89d1cb9d10e928f28f91d549206b9457dc688c1782d`.
+- **Status:** 🟢 Closed (fixed + verified). No new High/Critical risk.
+
+### Still-open (unchanged, separate backlog)
+- Pre-existing onboarding navigation-restore crash (`IllegalStateException ... MainActivity.kt:58`) — out of scope, tracked separately.

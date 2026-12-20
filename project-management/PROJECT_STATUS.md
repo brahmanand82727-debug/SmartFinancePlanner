@@ -257,3 +257,31 @@ Branch `fix/phase9-manual-ux-polish` (from `7dbe13a` = `milestone-phase8-retest-
 
 ### Git lock
 Code commit `08a0ece` + separate docs commit "docs: record Phase 9.1 verification and milestone lock" + lightweight tag `milestone-phase9.1-functional-fixes` on final HEAD. Clean status after commit; no Gradle/ADB run during commit step (per instructions). Temp clone `/tmp/ctxmode_inspect` removed; `/home/pummy/tools/context-mode` retained (external context-mode MCP setup).
+
+---
+
+## Phase 9.3 Purchase Planner Budget-Propagation Fix — Status (2026-12-21)
+
+**Branch:** `fix/phase9.3-planner-results` (base `9e9fc59`). Code commit `c5d2cd2` "fix: Phase 9.3 pass planner budget nav arg to PlanResultsScreen". Docs commit (separate) "docs: record Phase 9.2 and 9.3 verification and milestone lock". Lightweight tag `milestone-phase9.3-planner-results` on final HEAD; prior 8 milestone tags untouched.
+
+### Root cause
+`PlanResultsScreen` owned its **own** `hiltViewModel()` (scoped to that nav destination), so the plan generated with the user's Budget on the inputs screen was discarded — the fresh VM's `init` regenerated against the **full account balance (₹1000)**. Engine (`KnapsackEngine`/`GeneratePlanUseCase`) was already correct (proved by 68/68 JVM tests); the defect was UI wiring (budget not reaching results).
+
+### Fix (3 prod files, +262/−4 across code commit incl. tests)
+- `PlannerInputsScreen.kt` — navigate to `plan_results?planType=...&budget={budgetPaise ?: -1L}`.
+- `MainActivity.kt` — declare `budget` nav arg on the `plan_results` route (default `"-1"`).
+- `PlanResultsScreen.kt` — read `budget` arg; `LaunchedEffect(budgetPaise, strategy) { generatePlans(strategy, budgetPaise) }`.
+
+### Tests
+- New `PlannerViewModelTest.kt`: budgetText `"500"` → `generatePlans(MAX_ITEMS, 50000L)` asserts available == 500, total ≤ 500, max count (5 cheap items), no ₹600+ item, totals reconcile.
+- **69/69 JVM unit tests pass** (68 prior + 1 new), `:app:assembleDebug` BUILD SUCCESSFUL.
+
+### Live proof on CPH2579 (Balance ₹1000, 10 requirements: 5 cheap ₹15–40 + 5 expensive ₹450–1000)
+- **MAX_ITEMS:** Available ₹500 / Total ₹130 / Remaining ₹370 / 5 items, "Plan Results: MAX ITEMS", no ₹600+ item ✅ (was ₹1000 / ₹730 / 1×₹600 before fix).
+- **PRIORITY_FIRST:** Available ₹500 / Total ₹130 / Remaining ₹370 / 5 items, "Plan Results: PRIORITY FIRST" ✅.
+
+### Final APK
+- Fresh debug APK SHA-256: **`0e53c700324e7e33465bc89d1cb9d10e928f28f91d549206b9457dc688c1782d`**.
+
+### Git lock / notes
+Code commit `c5d2cd2` + separate docs commit + lightweight tag `milestone-phase9.3-planner-results`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test evidence from the prior verified build (APK SHA `0e53c700…`). Pre-existing onboarding nav-restore crash (MainActivity.kt:58) remains a separate backlog item, unrelated.
