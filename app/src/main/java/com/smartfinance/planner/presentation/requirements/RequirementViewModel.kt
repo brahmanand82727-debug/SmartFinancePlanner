@@ -68,8 +68,12 @@ class RequirementViewModel @Inject constructor(
     }
 
     suspend fun updateRequirement(requirement: Requirement): Result<Unit> {
-        requirementRepo.update(requirement)
-        return Result.Success(Unit)
+        return try {
+            requirementRepo.update(requirement)
+            Result.Success(Unit)
+        } catch (e: Exception) {
+            Result.Failure(e.message ?: "Failed to update requirement")
+        }
     }
 
     suspend fun deleteRequirement(id: Long): Result<Unit> {

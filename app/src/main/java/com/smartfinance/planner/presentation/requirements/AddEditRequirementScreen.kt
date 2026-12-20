@@ -52,6 +52,7 @@ import com.smartfinance.planner.domain.requirements.model.Priority
 import com.smartfinance.planner.domain.requirements.model.NeedWant
 import com.smartfinance.planner.domain.requirements.model.RequirementStatus
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import kotlin.OptIn
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
@@ -79,6 +80,8 @@ fun AddEditRequirementScreen(
     var catExpanded by remember { mutableStateOf(false) }
     var priExpanded by remember { mutableStateOf(false) }
     var nwExpanded by remember { mutableStateOf(false) }
+    var isSaving by remember { mutableStateOf(false) }
+    var saveError by remember { mutableStateOf<String?>(null) }
 
     androidx.compose.runtime.LaunchedEffect(requirementId) {
         if (isEdit && requirementId > 0) {
@@ -188,8 +191,11 @@ fun AddEditRequirementScreen(
             ) {
                 PrimaryButton(
                     if (isEdit) "Save Changes" else "Save",
-                    enabled = canSave,
+                    enabled = canSave && !isSaving,
                     onClick = {
+                        if (isSaving) return@PrimaryButton
+                        isSaving = true
+                        saveError = null
                         val req = Requirement(
                             id = if (isEdit) requirementId else 0,
                             name = name,
@@ -202,15 +208,31 @@ fun AddEditRequirementScreen(
                             notes = if (notes.isBlank()) null else notes,
                             status = if (isEdit) viewModel.requirements.find { it.id == requirementId }?.status ?: RequirementStatus.PLANNED else RequirementStatus.PLANNED
                         )
+                        // Await the suspend insert/update INSIDE the coroutine; only navigate on Success.
                         viewModel.viewModelScope.launch {
                             val res = if (isEdit) viewModel.updateRequirement(req) else viewModel.addRequirement(req)
-                            if (res is com.smartfinance.planner.core.Result.Success) {
-                                navController.popBackStack()
+                            when (res) {
+                                is com.smartfinance.planner.core.Result.Success -> {
+                                    isSaving = false
+                                    navController.popBackStack()
+                                }
+                                is com.smartfinance.planner.core.Result.Failure -> {
+                                    // Stay on the form so the user can correct and retry; surface the error.
+                                    isSaving = false
+                                    saveError = res.error
+                                }
                             }
-                            // on Failure: stay on the form so the user can correct and retry
                         }
                     }
                 )
+                saveError?.let { err ->
+                    Text(
+                        text = err,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
                 TextButton(onClick = { navController.popBackStack() }, modifier = Modifier.fillMaxWidth()) {
                     Text("Cancel")
                 }
