@@ -34,6 +34,10 @@ class PlannerViewModel @Inject constructor(
     var overrideBalance: Long? = null
         private set
 
+    /** User-entered plan budget in paise (null = use actual account balance). */
+    var budgetPaise: Long? = null
+        private set
+
     init {
         generatePlans()
     }
@@ -42,10 +46,15 @@ class PlannerViewModel @Inject constructor(
         overrideBalance = balance
     }
 
-    fun generatePlans(strategy: PlanStrategy = PlanStrategy.BALANCED) {
+    /** Set the plan budget (paise). null falls back to the account balance. */
+    fun setBudgetPaise(budgetPaise: Long?) {
+        this.budgetPaise = budgetPaise
+    }
+
+    fun generatePlans(strategy: PlanStrategy = PlanStrategy.BALANCED, budgetPaise: Long? = null) {
         viewModelScope.launch {
             uiState = UiState.Loading
-            val result = generatePlan.execute(overrideBalance = overrideBalance, strategy = strategy)
+            val result = generatePlan.execute(overrideBalance = budgetPaise, strategy = strategy)
             uiState = UiState.Content(result)
         }
     }

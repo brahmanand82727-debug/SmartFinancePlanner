@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
                         route = "plan_results?planType={planType}",
                         arguments = listOf(androidx.navigation.navArgument("planType") { type = NavType.StringType })
                     ) { backStackEntry ->
-                        PlanResultsScreen(navController, hiltViewModel())
+                        PlanResultsScreen(navController, hiltViewModel(), backStackEntry)
                     }
                     composable(
                         route = "purchase_confirmation?planType={planType}",

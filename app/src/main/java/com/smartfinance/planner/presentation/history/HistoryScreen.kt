@@ -35,10 +35,13 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.IconButton
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
@@ -76,54 +79,60 @@ fun HistoryScreen(
             modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Filter Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ExposedDropdownMenuBox(expanded = filterExpanded, onExpandedChange = { filterExpanded = it }) {
-                    TextField(
-                        value = viewModel.filterCategory ?: "All",
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Category") },
-                        trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
-                        modifier = Modifier.fillMaxWidth().weight(1f)
-                    )
-                    DropdownMenu(expanded = filterExpanded, onDismissRequest = { filterExpanded = false }) {
-                        categories.forEach { cat ->
-                            DropdownMenuItem(
-                                text = { Text(cat) },
-                                onClick = {
-                                    viewModel.setCategory(if (cat == "All") null else cat)
-                                    filterExpanded = false
-                                }
-                            )
+            // Filter Row (plain DropdownMenu anchored to Box-wrapped TextField — reliable opening)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        TextField(
+                            value = viewModel.filterCategory ?: "All",
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Category") },
+                            trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
+                            modifier = Modifier.fillMaxWidth().clickable { filterExpanded = true }
+                        )
+                        DropdownMenu(
+                            expanded = filterExpanded,
+                            onDismissRequest = { filterExpanded = false }
+                        ) {
+                            categories.forEach { cat ->
+                                DropdownMenuItem(
+                                    text = { Text(cat) },
+                                    onClick = {
+                                        viewModel.setCategory(if (cat == "All") null else cat)
+                                        filterExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        TextField(
+                            value = viewModel.filterType ?: "All",
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Type") },
+                            trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
+                            modifier = Modifier.fillMaxWidth().clickable { typeExpanded = true }
+                        )
+                        DropdownMenu(
+                            expanded = typeExpanded,
+                            onDismissRequest = { typeExpanded = false }
+                        ) {
+                            types.forEach { type ->
+                                DropdownMenuItem(
+                                    text = { Text(type) },
+                                    onClick = {
+                                        viewModel.setType(if (type == "All") null else type)
+                                        typeExpanded = false
+                                    }
+                                )
+                            }
                         }
                     }
                 }
-                ExposedDropdownMenuBox(expanded = typeExpanded, onExpandedChange = { typeExpanded = it }) {
-                    TextField(
-                        value = viewModel.filterType ?: "All",
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Type") },
-                        trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
-                        modifier = Modifier.fillMaxWidth().weight(1f)
-                    )
-                    DropdownMenu(expanded = typeExpanded, onDismissRequest = { typeExpanded = false }) {
-                        types.forEach { type ->
-                            DropdownMenuItem(
-                                text = { Text(type) },
-                                onClick = {
-                                    viewModel.setType(if (type == "All") null else type)
-                                    typeExpanded = false
-                                }
-                            )
-                        }
-                    }
-                }
-            }
 
             // Summary Cards
             Row(

@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Scaffold
@@ -53,10 +55,13 @@ import androidx.compose.material3.IconButton
 @Composable
 fun PlanResultsScreen(
     navController: NavController,
-    viewModel: PlannerViewModel = hiltViewModel()
+    viewModel: PlannerViewModel = hiltViewModel(),
+    backStackEntry: androidx.navigation.NavBackStackEntry? = null
 ) {
-    val planType = stringResource(id = com.smartfinance.planner.R.string.plan_type_default) // fallback
-    val strategy = PlanStrategy.valueOf(planType)
+    // Read the selected strategy from the nav argument (fallback PRIORITY_FIRST).
+    val planTypeArg = backStackEntry?.arguments?.getString("planType")
+    val strategy = runCatching { PlanStrategy.valueOf(planTypeArg ?: "PRIORITY_FIRST") }
+        .getOrDefault(PlanStrategy.PRIORITY_FIRST)
 
     when (viewModel.uiState) {
         is PlannerViewModel.UiState.Loading -> {
@@ -84,7 +89,15 @@ fun PlanResultsScreen(
         }
         is PlannerViewModel.UiState.Content -> {
             val planOutput = (viewModel.uiState as PlannerViewModel.UiState.Content).planOutput
-            renderPlanResults(navController, planOutput, strategy)
+            var replanBudget by remember { mutableStateOf("") }
+            renderPlanResults(
+                navController = navController,
+                planOutput = planOutput,
+                strategy = strategy,
+                viewModel = viewModel,
+                replanBudget = replanBudget,
+                onReplanBudgetChange = { replanBudget = it }
+            )
         }
         is PlannerViewModel.UiState.Confirming -> {
             Scaffold(
@@ -103,7 +116,10 @@ fun PlanResultsScreen(
 fun renderPlanResults(
     navController: NavController,
     planOutput: PlanOutput,
-    strategy: PlanStrategy
+    strategy: PlanStrategy,
+    viewModel: PlannerViewModel = hiltViewModel(),
+    replanBudget: String = "",
+    onReplanBudgetChange: (String) -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -159,6 +175,53 @@ fun renderPlanResults(
                     ) {
                         Text("Items Selected", fontSize = 14.sp)
                         Text("${planOutput.selectedItems.size}", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // Re-plan controls: edit budget and re-run Priority-First respecting the budget,
+            // or "include remaining" to switch to the full account balance.
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+                )
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Re-plan (respects budget)", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = replanBudget,
+                            onValueChange = onReplanBudgetChange,
+                            label = { Text("Budget ₹", fontSize = 12.sp) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+                        SecondaryButton(
+                            text = "Re-plan",
+                            onClick = {
+                                val b = replanBudget.trim().toLongOrNull()?.let { it * 100 }
+                                viewModel.setBudgetPaise(b)
+                                viewModel.generatePlans(strategy, b)
+                            }
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SecondaryButton(
+                            text = "Include remaining (full balance)",
+                            onClick = {
+                                viewModel.setBudgetPaise(null)
+                                viewModel.generatePlans(strategy, null)
+                            }
+                        )
                     }
                 }
             }

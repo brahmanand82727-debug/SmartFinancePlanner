@@ -29,10 +29,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
@@ -42,6 +44,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,10 +72,20 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
     val statusFilters = listOf("All", "Planned", "Recommended", "Purchased", "Deferred", "Cancelled")
     val sortOptions = listOf("Priority", "Name", "Price", "Category")
 
+    // Search is applied client-side on top of the VM's filtered+sorted list.
+    val displayList = remember(viewModel.requirements, searchText) {
+        RequirementViewModel.filterRequirements(viewModel.requirements, searchText)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Requirements", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
                 )
@@ -99,22 +115,19 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                     singleLine = true
                 )
 
-                // Filter & Sort
+                // Filter & Sort (plain DropdownMenu anchored to a Box-wrapped TextField — reliable anchoring)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    ExposedDropdownMenuBox(
-                        expanded = filterExpanded,
-                        onExpandedChange = { filterExpanded = it }
-                    ) {
-                        androidx.compose.material3.TextField(
+                    Box(modifier = Modifier.weight(1f)) {
+                        TextField(
                             value = if (viewModel.filterStatus == null) "All" else viewModel.filterStatus!!,
                             onValueChange = {},
                             readOnly = true,
                             label = { Text("Filter") },
                             trailingIcon = { Icon(Icons.Filled.FilterList, contentDescription = "Filter") },
-                            modifier = Modifier.fillMaxWidth().weight(1f)
+                            modifier = Modifier.fillMaxWidth().clickable { filterExpanded = true }
                         )
                         DropdownMenu(
                             expanded = filterExpanded,
@@ -131,17 +144,14 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                             }
                         }
                     }
-                    ExposedDropdownMenuBox(
-                        expanded = sortExpanded,
-                        onExpandedChange = { sortExpanded = it }
-                    ) {
-                        androidx.compose.material3.TextField(
-                            value = viewModel.sortBy.capitalize(),
+                    Box(modifier = Modifier.weight(1f)) {
+                        TextField(
+                            value = viewModel.sortBy.replaceFirstChar { it.uppercase() },
                             onValueChange = {},
                             readOnly = true,
                             label = { Text("Sort") },
                             trailingIcon = { Icon(Icons.Filled.Sort, contentDescription = "Sort") },
-                            modifier = Modifier.fillMaxWidth().weight(1f)
+                            modifier = Modifier.fillMaxWidth().clickable { sortExpanded = true }
                         )
                         DropdownMenu(
                             expanded = sortExpanded,
@@ -161,13 +171,13 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                 }
 
                 // Requirements List
-                if (viewModel.requirements.isNotEmpty()) {
+                if (displayList.isNotEmpty()) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
                     ) {
-                        items(viewModel.requirements) { req ->
+                        items(displayList) { req ->
                             RequirementCard(
                                 name = req.name,
                                 price = req.expectedPrice,
@@ -180,6 +190,12 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                             )
                         }
                     }
+                } else if (searchText.isNotBlank()) {
+                    EmptyState(
+                        message = "No requirements match \"$searchText\"",
+                        actionText = "Clear search",
+                        onAction = { searchText = "" }
+                    )
                 } else {
                     EmptyState(
                         message = "No requirements found",

@@ -58,6 +58,26 @@ class RequirementViewModel @Inject constructor(
         loadRequirements()
     }
 
+    /** Test/preview helper: inject the full list synchronously (bypasses the async repo load). */
+    fun seedRequirements(list: List<Requirement>) {
+        requirements = list
+        filterStatus = null
+        sortBy = "priority"
+    }
+
+    companion object {
+        /** Pure search filter (static, testable): matches name, category or status. */
+        fun filterRequirements(list: List<Requirement>, query: String): List<Requirement> {
+            val q = query.trim().lowercase()
+            if (q.isEmpty()) return list
+            return list.filter {
+                it.name.contains(q, ignoreCase = true) ||
+                it.category.contains(q, ignoreCase = true) ||
+                it.status.name.contains(q, ignoreCase = true)
+            }
+        }
+    }
+
     suspend fun addRequirement(requirement: Requirement): Result<Long> {
         return try {
             val id = requirementRepo.insert(requirement)

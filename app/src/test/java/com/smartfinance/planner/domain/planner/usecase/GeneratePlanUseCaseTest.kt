@@ -119,4 +119,43 @@ class GeneratePlanUseCaseTest {
         assertTrue("explanation should mention the ₹50000 optimizer cap, got: ${out.explanation}",
             out.explanation.contains("50000") || out.explanation.contains("₹50,000") || out.explanation.contains("capped"))
     }
+
+    @Test
+    fun `priority first under tight budget prioritizes high priority over low priority`() = runTest {
+        // Budget ₹500. Items:
+        //  - HIGH priority, NEED, ₹400 (important but expensive)
+        //  - LOW priority, NEED, ₹100 (cheap but low priority)
+        // Under PRIORITY_FIRST the HIGH item should win when budget can only fit one-ish;
+        // with ₹500 both fit, but with ₹400 only the HIGH ₹400 item fits and low ₹100 is excluded.
+        val reqRepo = FakeRequirementRepository(
+            listOf(
+                req(1, price = 40000, qty = 1).copy(priority = Priority.HIGH, needWant = NeedWant.NEED),
+                req(2, price = 10000, qty = 1).copy(priority = Priority.LOW, needWant = NeedWant.NEED)
+            )
+        )
+        val out = uc(reqRepo, balancePaise = 40000).execute(strategy = PlanStrategy.PRIORITY_FIRST) // ₹400 budget
+        val ids = out.selectedItems.map { it.requirementId }
+        assertTrue("HIGH priority (1) should be selected first, got ids=$ids", ids.contains(1L))
+        // With a ₹400 budget and a ₹400 high item, low ₹100 cannot also fit comfortably -
+        // the point is HIGH is chosen and total cost stays within budget.
+        assertTrue("total cost must not exceed budget 400, got ${out.totalCost}", out.totalCost <= 400)
+    }
+
+    @Test
+    fun `priority first respects an explicit budget override`() = runTest {
+        // Budget override ₹300 with a HIGH ₹250 item and a LOW ₹200 item.
+        // Budget can fit the HIGH item (250) but not both (450). Priority First should pick HIGH.
+        val reqRepo = FakeRequirementRepository(
+            listOf(
+                req(1, price = 25000, qty = 1).copy(priority = Priority.HIGH, needWant = NeedWant.NEED),
+                req(2, price = 20000, qty = 1).copy(priority = Priority.LOW, needWant = NeedWant.NEED)
+            )
+        )
+        val out = uc(reqRepo, balancePaise = 0).execute(overrideBalance = 30000L, strategy = PlanStrategy.PRIORITY_FIRST) // override ₹300 (30000 paise)
+        val ids = out.selectedItems.map { it.requirementId }
+        assertTrue("HIGH priority item should be selected under budget override, got ids=$ids", ids.contains(1L))
+        // Budget ₹300 can fit HIGH ₹250 but NOT both (250+200=450 > 300).
+        assertTrue("total cost must not exceed override budget 300, got ${out.totalCost}", out.totalCost <= 300)
+        assertEquals("with ₹300 budget only the HIGH ₹250 item fits", listOf(1L), ids)
+    }
 }

@@ -200,8 +200,8 @@ fun SettingsScreen(
                 SettingsRow(
                     label = "Currency",
                     value = "INR (₹)",
-                    icon = Icons.Filled.ArrowBack
-                ) { /* TODO */ }
+                    valueColor = androidx.compose.material3.MaterialTheme.colorScheme.secondary
+                ) {}
                 SettingsRow(
                     label = "Dark Theme",
                     value = "",
@@ -388,7 +388,5 @@ fun SettingsActionRow(label: String, icon: androidx.compose.ui.graphics.vector.I
         icon?.let { androidx.compose.material3.Icon(it, contentDescription = "", tint = color) }
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
         Text(text = label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = color)
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
-        androidx.compose.material3.Icon(Icons.Filled.ArrowBack, contentDescription = "Next", tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

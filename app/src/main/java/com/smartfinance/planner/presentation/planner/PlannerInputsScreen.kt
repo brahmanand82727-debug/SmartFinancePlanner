@@ -147,7 +147,9 @@ fun PlannerInputsScreen(
                 else -> {
                     PrimaryButton("⚡ Generate Plan", onClick = {
                         viewModel.viewModelScope.launch {
-                            viewModel.generatePlans(selectedStrategy)
+                            val budgetPaise = budgetText.trim().toLongOrNull()?.let { it * 100 }
+                            viewModel.setBudgetPaise(budgetPaise)
+                            viewModel.generatePlans(selectedStrategy, budgetPaise)
                             navController.navigate("plan_results?planType=${selectedStrategy.name}")
                         }
                     })
