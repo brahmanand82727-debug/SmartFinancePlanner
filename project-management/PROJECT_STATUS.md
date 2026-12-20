@@ -1,9 +1,9 @@
 # Project Status - Smart Finance & Purchase Planner
 
 **Project:** Smart Finance & Purchase Planner Android App
-**Phase:** 8 — APK & Handoff / Device E2E (GREEN / COMPLETE on Realme RMX3997, Android 16)
-**Status:** 🟢 **PHASE 8 GREEN / COMPLETE** — code + 9 SQLite instrumented tests committed, full Layer B device E2E verified on RMX3997, milestone `milestone-phase8-device-e2e` locked
-**Last Updated:** 2026-12-19
+**Phase:** 8 — APK & Handoff / Device E2E (GREEN / COMPLETE on Realme RMX3997, Android 16; Phase 8 retest-hardening verified on CPH2579, Android 15)
+**Status:** 🟢 **PHASE 8 GREEN / COMPLETE** — code + 9 SQLite instrumented tests committed, full Layer B device E2E verified on RMX3997, milestone `milestone-phase8-device-e2e` locked; Phase 8 retest-hardening (2-file save-flow) verified on CPH2579, milestone `milestone-phase8-retest-hardened`
+**Last Updated:** 2026-12-20
 **Project Manager:** Hermes PM Profile
 
 ---
@@ -168,3 +168,32 @@ Fix branch `fix/phase8-retest-bugs` (from `62b448f`) addressed the 4 remaining l
 
 ### Git Lock
 - Branch `fix/phase8-retest-bugs`; code commit `c1ca411`; docs commit (separate) "docs: record Phase 8 retest fixes verification and milestone lock"; tag `milestone-phase8-retest-fixes` on docs HEAD. Prior 4 milestone tags untouched; clean status.
+
+---
+
+## Phase 8 Retest Hardening — CPH2579 (Android 15) — 2026-12-20
+
+### Scope (2-file surgical hardening on `fix/phase8-retest-bugs`)
+- `AddEditRequirementScreen.kt` — added `isSaving` / `saveError` state; Save button `enabled = canSave && !isSaving` + guard; coroutine now `when (res)` → pops **only on Success**, stays on form + surfaces error on **Failure**; inline error `Text`.
+- `RequirementViewModel.kt` — `updateRequirement` wrapped in try/catch → returns `Result.Failure` instead of throwing.
+
+### Root-cause note (why earlier "0 rows")
+The earlier "requirements table = 0 rows while Plan showed ₹1200" was **NOT** an app persistence bug — it was a **measurement artifact**: (a) DB pull without the `-wal`/before checkpoint hid recent frames (fresh pull + `PRAGMA wal_checkpoint(TRUNCATE)` showed the row), and (b) during live verification fixed-y taps hit the **Cancel** button because the on-screen keyboard shifted the real Save button. Once the keyboard was dismissed and the real Save tapped, rows committed. The hardening below removes the ambiguity (await + Success-only nav + Failure surfacing + isSaving guard).
+
+### Verified CPH2579 (Android 15) live smoke results
+- **Onboarding — PASS:** set opening balance ₹10000 → Dashboard.
+- **Add Money — PASS:** +₹500 → ₹10500 balance.
+- **Generate Plan — PASS:** Purchase Planner → ⚡ Generate Plan → Plan Results, no crash.
+- **Dark Theme + cold relaunch — PASS:** toggle dark ON → force-stop → relaunch → Dashboard direct, balance ₹10500 + dark preserved.
+- **Requirement persistence — SQLITE-PROVEN:** saved T9 and T10 (each ₹1200 / qty 1 / Transport / PLANNED). After force-stop + relaunch, both appear in the Requirements list **and** in `smartfinance.db`:
+  - `id=1, T9, expectedPrice=120000, qty=1, Transport, PLANNED`
+  - `id=2, T10, expectedPrice=120000, qty=1, Transport, PLANNED`
+  - Pull method: `run-as com.smartfinance.planner cat databases/smartfinance.db` + `-wal`, then `PRAGMA wal_checkpoint(TRUNCATE);`
+- **Crashes:** `adb logcat -d -s AndroidRuntime:E` → **0 lines (empty)** after a save.
+
+### Final APK
+- Fresh debug APK SHA-256: **`3ff3ede2c1f21f6a48c8f3d3a33bbaf7dd445bf7e68ef9cb328c6c450c06e50e`** (differs from pre-fix `dcff1394…`).
+- Tests: `:app:testDebugUnitTest` **47/47 PASS** (exit 0); `:app:assembleDebug` **BUILD SUCCESSFUL** (exit 0).
+
+### Git Lock (hardened)
+- Branch `fix/phase8-retest-bugs`. Code commit: "fix: harden Add/Edit Requirement save flow with isSaving guard, inline error handling, and safe update catch". Docs commit (separate): "docs: record Phase 8 retest hardening and CPH2579 Android 15 verification". New lightweight tag **`milestone-phase8-retest-hardened`** on final HEAD. `milestone-phase8-retest-fixes` and the prior 4 milestone tags left untouched.

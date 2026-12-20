@@ -179,3 +179,17 @@
 | `software-development/oss-source-build` | Build | Source builds on Kali | ✅ Installed |
 
 *91 total skills available - full list in skills directory*
+
+---
+
+## Phase 8 Retest Hardening — Status (2026-12-20)
+
+**Scope:** 2-file surgical hardening of the Add/Edit Requirement save flow on branch `fix/phase8-retest-bugs`.
+- `AddEditRequirementScreen.kt` — `isSaving`/`saveError` state; Save `enabled = canSave && !isSaving` + guard; coroutine awaits add/update, pops only on Success, stays on form + inline error on Failure.
+- `RequirementViewModel.kt` — `updateRequirement` try/catch → returns `Result.Failure` (no throw).
+
+**Root-cause note:** earlier "requirements 0 rows while Plan showed ₹1200" was a WAL-checkpoint / tap-coordinate artifact, NOT an app persistence bug.
+
+**Verified on CPH2579 (Android 15):** Onboarding ₹10000 · Add Money ₹10500 · Generate Plan results · Dark Theme + cold relaunch · SQLite-proven T9/T10 persistence (id1/id2, ₹1200/Transport/PLANNED) after force-stop+relaunch · `AndroidRuntime:E` empty (0 lines).
+**Final APK SHA-256:** `3ff3ede2c1f21f6a48c8f3d3a33bbaf7dd445bf7e68ef9cb328c6c450c06e50e` (47/47 JVM + assembleDebug exit 0).
+**Git:** code commit "fix: harden Add/Edit Requirement save flow…" + separate docs commit "docs: record Phase 8 retest hardening and CPH2579 Android 15 verification"; new lightweight tag `milestone-phase8-retest-hardened`; `milestone-phase8-retest-fixes` + prior 4 tags untouched.
