@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -30,17 +30,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Scaffold
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.IconButton
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -79,60 +76,56 @@ fun HistoryScreen(
             modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Filter Row (plain DropdownMenu anchored to Box-wrapped TextField — reliable opening)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        TextField(
-                            value = viewModel.filterCategory ?: "All",
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("Category") },
-                            trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
-                            modifier = Modifier.fillMaxWidth().clickable { filterExpanded = true }
-                        )
-                        DropdownMenu(
-                            expanded = filterExpanded,
-                            onDismissRequest = { filterExpanded = false }
-                        ) {
-                            categories.forEach { cat ->
-                                DropdownMenuItem(
-                                    text = { Text(cat) },
-                                    onClick = {
-                                        viewModel.setCategory(if (cat == "All") null else cat)
-                                        filterExpanded = false
-                                    }
-                                )
-                            }
-                        }
+            // Filter Row (Box + OutlinedButton trigger + DropdownMenu anchored to Box — reliable open + select)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { filterExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Category: ${viewModel.filterCategory ?: "All"}")
                     }
-                    Box(modifier = Modifier.weight(1f)) {
-                        TextField(
-                            value = viewModel.filterType ?: "All",
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("Type") },
-                            trailingIcon = { Icon(Icons.Default.FilterList, contentDescription = "Filter") },
-                            modifier = Modifier.fillMaxWidth().clickable { typeExpanded = true }
-                        )
-                        DropdownMenu(
-                            expanded = typeExpanded,
-                            onDismissRequest = { typeExpanded = false }
-                        ) {
-                            types.forEach { type ->
-                                DropdownMenuItem(
-                                    text = { Text(type) },
-                                    onClick = {
-                                        viewModel.setType(if (type == "All") null else type)
-                                        typeExpanded = false
-                                    }
-                                )
-                            }
+                    DropdownMenu(
+                        expanded = filterExpanded,
+                        onDismissRequest = { filterExpanded = false }
+                    ) {
+                        categories.forEach { cat ->
+                            DropdownMenuItem(
+                                text = { Text(cat) },
+                                onClick = {
+                                    viewModel.setCategory(if (cat == "All") null else cat)
+                                    filterExpanded = false
+                                }
+                            )
                         }
                     }
                 }
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { typeExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Type: ${viewModel.filterType ?: "All"}")
+                    }
+                    DropdownMenu(
+                        expanded = typeExpanded,
+                        onDismissRequest = { typeExpanded = false }
+                    ) {
+                        types.forEach { type ->
+                            DropdownMenuItem(
+                                text = { Text(type) },
+                                onClick = {
+                                    viewModel.setType(if (type == "All") null else type)
+                                    typeExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
 
             // Summary Cards
             Row(

@@ -275,6 +275,18 @@ class KnapsackEngine {
         // (Using `budget` here would over-report cost when the optimum doesn't spend everything.)
         val totalCost = bestB2 - b
         val remainingBalance = budget - totalCost
+
+        // Deterministic display/ordering: sort by strategy importance so the UI
+        // "Buy Now" order matches the chosen strategy (PRIORITY_FIRST first, then
+        // MEDIUM/LOW, NEED before WANT, cheaper first). Selection itself is unchanged —
+        // this only reorders the already-optimal set so ordering is stable and honest.
+        selectedItems.sortWith(
+            compareBy<SelectedItem> { it.priority.ordinal }      // CRITICAL..LOW (important first)
+                .thenBy { if (it.needWant == NeedWant.NEED) 0 else 1 } // NEED before WANT
+                .thenBy { it.unitPrice * it.plannedQuantity }      // lower cost first
+                .thenBy { it.requirementId }
+        )
+
         val explanation = generateExplanation(input, selectedItems, totalCost, remainingBalance)
         val perItemReasons = generatePerItemReasons(input, selectedItems)
 

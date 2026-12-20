@@ -23,6 +23,9 @@ class HistoryViewModel @Inject constructor(
     var transactions by mutableStateOf<List<Transaction>>(emptyList())
         private set
 
+    /** Unfiltered source; `transactions` is derived from it + filters (single pipeline). */
+    private var allTransactions: List<Transaction> = emptyList()
+
     var filterStart: Long = 0
         private set
 
@@ -39,20 +42,28 @@ class HistoryViewModel @Inject constructor(
         loadTransactions()
     }
 
+    /** Re-derive the displayed list from the source + current category/type filters. */
+    private fun applyFilters(source: List<Transaction>): List<Transaction> {
+        var list = source
+        if (filterCategory != null) {
+            list = list.filter { it.category == filterCategory }
+        }
+        if (filterType != null) {
+            val fType = filterType!!
+            list = list.filter { it.type.name == fType.uppercase() }
+        }
+        return list
+    }
+
     fun loadTransactions() {
         viewModelScope.launch {
-            if (filterStart > 0) {
-                transactions = balanceRepo.observeTransactionsInRange(filterStart, filterEnd).first()
+            val source = if (filterStart > 0) {
+                balanceRepo.observeTransactionsInRange(filterStart, filterEnd).first()
             } else {
-                transactions = balanceRepo.observeAllTransactions().first()
+                balanceRepo.observeAllTransactions().first()
             }
-            if (filterCategory != null) {
-                transactions = transactions.filter { it.category == filterCategory }
-            }
-            if (filterType != null) {
-                val fType = filterType!!
-                transactions = transactions.filter { it.type.name == fType.uppercase() }
-            }
+            allTransactions = source
+            transactions = applyFilters(source)
         }
     }
 
@@ -64,12 +75,14 @@ class HistoryViewModel @Inject constructor(
 
     fun setCategory(category: String?) {
         filterCategory = category
-        loadTransactions()
+        // Re-apply filters to the already-loaded source (no repo refetch needed).
+        transactions = applyFilters(allTransactions)
     }
 
     fun setType(type: String?) {
         filterType = type
-        loadTransactions()
+        // Re-apply filters to the already-loaded source (no repo refetch needed).
+        transactions = applyFilters(allTransactions)
     }
 
     val totalIncome: Long

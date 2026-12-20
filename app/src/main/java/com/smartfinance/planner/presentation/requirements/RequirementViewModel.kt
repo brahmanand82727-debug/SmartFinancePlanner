@@ -8,7 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.smartfinance.planner.core.Result
 import com.smartfinance.planner.domain.common.repository.RequirementRepository
 import com.smartfinance.planner.domain.requirements.model.Requirement
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +20,11 @@ class RequirementViewModel @Inject constructor(
     private val requirementRepo: RequirementRepository
 ) : ViewModel() {
 
+    /**
+     * Displayed list: repository source (live) combined with filter+sort state,
+     * so it updates REACTIVELY on any add/update/delete AND on filter/sort changes
+     * — no screen reopen and no manual reload needed. (Phase 9.1 P1.)
+     */
     var requirements by mutableStateOf<List<Requirement>>(emptyList())
         private set
 
@@ -27,42 +34,54 @@ class RequirementViewModel @Inject constructor(
     var sortBy: String = "priority"
         private set
 
+    private val filterFlow = MutableStateFlow<String?>(null)
+    private val sortFlow = MutableStateFlow("priority")
+
     init {
-        loadRequirements()
+        viewModelScope.launch {
+            combine(requirementRepo.observeAll(), filterFlow, sortFlow) { list, filter, sort ->
+                applyFilterAndSort(list, filter, sort)
+            }
+                .distinctUntilChanged()
+                .collect { requirements = it }
+        }
     }
 
-    fun loadRequirements() {
-        viewModelScope.launch {
-            val allReqs = requirementRepo.observeAll().first()
-            val filtered = when (val status = filterStatus) {
-                null -> allReqs
-                else -> allReqs.filter { it.status.name == status.uppercase() }
-            }
-            val sorted = when (sortBy) {
-                "name" -> filtered.sortedBy { it.name }
-                "price" -> filtered.sortedByDescending { it.expectedPrice }
-                "category" -> filtered.sortedBy { it.category }
-                else -> filtered.sortedByDescending { it.priority.ordinal }
-            }
-            requirements = sorted
+    /** Single source of truth for filter+sort; shared by the collector and seedRequirements. */
+    private fun applyFilterAndSort(
+        list: List<Requirement>,
+        filter: String?,
+        sort: String
+    ): List<Requirement> {
+        val filtered = when (filter) {
+            null -> list
+            else -> list.filter { it.status.name == filter.uppercase() }
+        }
+        return when (sort) {
+            "name" -> filtered.sortedBy { it.name }
+            "price" -> filtered.sortedByDescending { it.expectedPrice }
+            "category" -> filtered.sortedBy { it.category }
+            else -> filtered.sortedByDescending { it.priority.ordinal }
         }
     }
 
     fun setFilter(status: String?) {
         filterStatus = status
-        loadRequirements()
+        filterFlow.value = status // re-applies filter+sort reactively
     }
 
     fun setSort(sort: String) {
         sortBy = sort
-        loadRequirements()
+        sortFlow.value = sort // re-applies filter+sort reactively
     }
 
     /** Test/preview helper: inject the full list synchronously (bypasses the async repo load). */
     fun seedRequirements(list: List<Requirement>) {
-        requirements = list
+        requirements = applyFilterAndSort(list, null, "priority")
         filterStatus = null
         sortBy = "priority"
+        filterFlow.value = null
+        sortFlow.value = "priority"
     }
 
     companion object {
@@ -97,8 +116,12 @@ class RequirementViewModel @Inject constructor(
     }
 
     suspend fun deleteRequirement(id: Long): Result<Unit> {
-        requirementRepo.delete(id)
-        loadRequirements()
-        return Result.Success(Unit)
+        return try {
+            requirementRepo.delete(id)
+            // The combined Flow updates `requirements` reactively; no manual reload needed.
+            Result.Success(Unit)
+        } catch (e: Exception) {
+            Result.Failure(e.message ?: "Failed to delete requirement")
+        }
     }
 }

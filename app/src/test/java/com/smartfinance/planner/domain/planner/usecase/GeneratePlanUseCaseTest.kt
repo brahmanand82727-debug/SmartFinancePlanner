@@ -158,4 +158,58 @@ class GeneratePlanUseCaseTest {
         assertTrue("total cost must not exceed override budget 300, got ${out.totalCost}", out.totalCost <= 300)
         assertEquals("with ₹300 budget only the HIGH ₹250 item fits", listOf(1L), ids)
     }
+
+    // ---- Phase 9.1 regression: ordering / budget consistency / empty results ----
+
+    @Test
+    fun `priority first returns items ordered by priority descending`() = runTest {
+        // Budget large enough to afford both; assert the SELECTED list is ordered
+        // CRITICAL/HIGH before LOW (engine ordering fix), not reverse input order.
+        val reqRepo = FakeRequirementRepository(
+            listOf(
+                req(1, price = 10000, qty = 1).copy(priority = Priority.LOW, needWant = NeedWant.WANT),
+                req(2, price = 10000, qty = 1).copy(priority = Priority.CRITICAL, needWant = NeedWant.NEED),
+                req(3, price = 10000, qty = 1).copy(priority = Priority.HIGH, needWant = NeedWant.NEED),
+            )
+        )
+        val out = uc(reqRepo, balancePaise = 1000000).execute(strategy = PlanStrategy.PRIORITY_FIRST) // ₹10000 budget
+        val priorities = out.selectedItems.map { it.priority }
+        assertEquals("selected order must be CRITICAL,HIGH,LOW (important first), got $priorities",
+            listOf(Priority.CRITICAL, Priority.HIGH, Priority.LOW), priorities)
+        // Budget accuracy: totalCost <= budget and remaining = budget - totalCost.
+        assertEquals(300, out.totalCost) // 3 x ₹100
+        assertEquals(9700, out.remainingBalance) // 10000 - 300
+    }
+
+    @Test
+    fun `empty result when budget below cheapest item returns no selections and full remaining`() = runTest {
+        // Budget ₹100; cheapest item ₹500. DP should select nothing, spend 0, keep full budget.
+        val reqRepo = FakeRequirementRepository(listOf(req(1, price = 50000, qty = 1))) // ₹500
+        val out = uc(reqRepo, balancePaise = 10000).execute(strategy = PlanStrategy.PRIORITY_FIRST) // ₹100 budget
+        assertTrue("expected empty selection when budget < cheapest, got ${out.selectedItems}", out.selectedItems.isEmpty())
+        assertEquals(0, out.totalCost)
+        assertEquals(100, out.remainingBalance)
+        assertTrue("explanation should explain nothing fit", out.explanation.contains("budget", ignoreCase = true))
+    }
+
+    @Test
+    fun `budget always respected and totals consistent across strategies`() = runTest {
+        // ₹5000 budget; several mixed priorities/needs. For every strategy:
+        // totalCost <= 5000, remaining = 5000 - totalCost, sum(line items) == totalCost.
+        val reqRepo = FakeRequirementRepository(
+            listOf(
+                req(1, price = 12000, qty = 1).copy(priority = Priority.HIGH, needWant = NeedWant.NEED),
+                req(2, price = 8000, qty = 1).copy(priority = Priority.LOW, needWant = NeedWant.WANT),
+                req(3, price = 3000, qty = 2).copy(priority = Priority.MEDIUM, needWant = NeedWant.NEED),
+                req(4, price = 4500, qty = 1).copy(priority = Priority.CRITICAL, needWant = NeedWant.WANT),
+            )
+        )
+        for (strategy in listOf(PlanStrategy.PRIORITY_FIRST, PlanStrategy.MAX_ITEMS, PlanStrategy.BALANCED)) {
+            val out = uc(reqRepo, balancePaise = 500000).execute(strategy = strategy) // ₹5000
+            assertTrue("[$strategy] totalCost must not exceed 5000, got ${out.totalCost}", out.totalCost <= 5000)
+            assertEquals("[$strategy] remaining must equal budget-total", 5000 - out.totalCost, out.remainingBalance)
+            val sumLines = out.selectedItems.sumOf { it.unitPrice * it.plannedQuantity }
+            assertEquals("[$strategy] line items must sum to totalCost", out.totalCost, sumLines)
+        }
+    }
 }
