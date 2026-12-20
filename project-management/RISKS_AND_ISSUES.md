@@ -119,3 +119,14 @@
 
 ### Risk register impact
 - No new High/Critical risk. The two items above are process/test-harness risks, both mitigated. Code-level verification: unit BUILD SUCCESSFUL + 11/11 instrumentation (9 Phase-8 regressions + 2 UI shell) exit 0; CPH2579 smoke passed; APK SHA-256 `7da09b5d527cddaeab615052e7e45ffb71ad10471d11a23f470677d10d278b3f`.
+
+---
+
+## Phase 9.1 Functional Fixes / Residual Risks (2026-12-20)
+
+### Pre-existing onboarding startup crash (NEW — tracked separately, out of scope for Phase 9.1)
+- **Observation:** `logcat -d -s AndroidRuntime:E` shows 86 FATAL entries: `IllegalStateException: Restoring the Navigation back stack failed: destination -152075005 cannot be found from the current destination ... startDestination=AppRoute$Onboarding`, thrown at `MainActivity.kt:58` during app launch BEFORE reaching any screen. It is NOT caused by the Phase 9.1 History dropdown fix (which had 0 AndroidRuntime exceptions tied to the dropdown interaction).
+- **Root cause (to investigate next phase):** Navigation back-stack restoration for the `Onboarding` start destination fails on a cold/relaunched flow; needs a separate fix (back-stack builder / restore handling in MainActivity nav graph).
+- **Impact:** Low for the History dropdown milestone (it works when navigated to), but it pollutes release logcat and should be cleaned up before release.
+- **Mitigation:** Backlog item — separate task on the onboarding nav restore. **Status:** 🟡 Open (tracked, out of scope for Phase 9.1).
+- **Status note:** P0 Planner ₹5000 math/ordering, P1 Requirements reactive refresh, and P1 History OutlinedButton dropdown are all VERIFIED PASS (live on CPH2579). No new High/Critical risk introduced by Phase 9.1. Final APK SHA-256 `e005dd98005bfe09985db063c6c06a1bcbd204ba08297c66b91d65bb142c7a1f`; 61/61 JVM + 11/11 instrumented (pre-UI-anchor-change run).

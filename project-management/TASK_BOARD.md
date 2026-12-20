@@ -224,3 +224,33 @@
 
 ### Git lock
 - Code commit `6b144fb` + docs commit "docs: record Phase 9 manual UX verification and milestone lock" + lightweight tag `milestone-phase9-manual-ux-polish` on HEAD. Clean status, no temp/stray files. No Gradle/ADB run during commit step (per instructions).
+
+---
+
+## Phase 9.1 Functional Fixes — Status (2026-12-20)
+
+**Branch:** `fix/phase9.1-functional-fixes` (base `7c8b8ef`). Code commit `08a0ece` "fix: Phase 9.1 functional fixes (Planner deterministic ordering, Requirements reactive refresh, History dropdown anchors)" — 7 files, +352/−89. Docs commit (separate) "docs: record Phase 9.1 verification and milestone lock". New lightweight tag `milestone-phase9.1-functional-fixes` on final HEAD; prior 7 milestone tags untouched.
+
+### The 3 fixes + verification
+| # | Fix | What changed | Verified |
+|---|-----|--------------|----------|
+| P0 | Planner deterministic ordering | `KnapsackEngine.kt` — reorder-only sort (selection logic intact); fixed paise/rupees display-order bug in GeneratePlanUseCaseTest | ✅ P0 planner ₹5000 math/ordering correct |
+| P1 | Requirements reactive refresh | `RequirementViewModel.kt` — `combine(observeAll, filterFlow, sortFlow)`; seeded via `useLedger=false` + `advanceUntilIdle` + Dispatchers rule in tests | ✅ P1 requirements reactive refresh ✅ |
+| P1 | History dropdown anchors | `HistoryScreen.kt` — `Box{weight(1f)}` + `OutlinedButton` trigger + `DropdownMenu` (replaces `TextField(readOnly)+clickable`+sibling menu) | ✅ Live PASS on CPH2579: Category opens (10 items), filters (Transport → "No transactions yet"); Type opens (All/Income/Expense/Adjustment), filters (Income → empty). 0 dropdown AndroidRuntime exceptions |
+
+### Tests added / updated
+- `HistoryViewModelFilterTest.kt` — new unit tests (category, type, combination filtering).
+- `RequirementViewModelReactiveTest.kt` — new unit tests (reactive refresh via combine).
+- `GeneratePlanUseCaseTest.kt` — fixed my paise/rupees bug (overrideBalance is paise; ₹300 budget → HIGH ₹250 only).
+
+### Verification
+- Unit: BUILD SUCCESSFUL — **61/61** passing (`:app:testDebugUnitTest`).
+- Instrumentation: **11/11 PASS** (`:app:connectedDebugAndroidTest`, exit 0) — 9 Phase-8 regressions + 2 UI shell, from the run before the UI-only History anchor change (UI logic covered by HistoryViewModelFilterTest + live device).
+- **CPH2579 (192.168.1.4:5555) live:** Category dropdown opens (All/Food/Transport/Shopping/Bills/Entertainment/Health/Education/Other/Purchase) → Transport filters → "No transactions yet" ✅. Type dropdown opens (All/Income/Expense/Adjustment) → Income filters → empty ✅. No AndroidRuntime exceptions from dropdown interaction.
+- **APK SHA-256:** `e005dd98005bfe09985db063c6c06a1bcbd204ba08297c66b91d65bb142c7a1f` (17,815,335 bytes; rebuilt after HistoryScreen anchor fix, installed on CPH2579).
+
+### Logcat note (separate backlog)
+86 FATAL entries in `logcat -d -s AndroidRuntime:E` are a pre-existing onboarding navigation crash (`Restoring the Navigation back stack failed ... destination -152075005 cannot be found ... startDestination=AppRoute$Onboarding` at `MainActivity.kt:58`) at app launch BEFORE History. Not caused by this fix. → Separate backlog item (onboarding nav restore), out of scope for Phase 9.1.
+
+### Git lock
+Code commit `08a0ece` + docs commit "docs: record Phase 9.1 verification and milestone lock" + lightweight tag `milestone-phase9.1-functional-fixes` on final HEAD. Clean status, no Gradle/ADB run during commit step (per instructions). `/tmp/ctxmode_inspect` removed; `/home/pummy/tools/context-mode` retained (external context-mode MCP setup).
