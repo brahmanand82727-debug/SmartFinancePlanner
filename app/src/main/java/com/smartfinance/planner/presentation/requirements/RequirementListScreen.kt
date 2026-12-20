@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material.icons.Icons
@@ -38,13 +38,8 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -115,20 +110,18 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                     singleLine = true
                 )
 
-                // Filter & Sort (plain DropdownMenu anchored to a Box-wrapped TextField — reliable anchoring)
+                // Filter & Sort (Box + OutlinedButton trigger + DropdownMenu — reliable anchoring, mirrors HistoryScreen)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Box(modifier = Modifier.weight(1f)) {
-                        TextField(
-                            value = if (viewModel.filterStatus == null) "All" else viewModel.filterStatus!!,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("Filter") },
-                            trailingIcon = { Icon(Icons.Filled.FilterList, contentDescription = "Filter") },
-                            modifier = Modifier.fillMaxWidth().clickable { filterExpanded = true }
-                        )
+                        OutlinedButton(
+                            onClick = { filterExpanded = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (viewModel.filterStatus == null) "Filter: All" else "Filter: ${viewModel.filterStatus}")
+                        }
                         DropdownMenu(
                             expanded = filterExpanded,
                             onDismissRequest = { filterExpanded = false }
@@ -145,14 +138,12 @@ fun RequirementListScreen(navController: NavController, viewModel: RequirementVi
                         }
                     }
                     Box(modifier = Modifier.weight(1f)) {
-                        TextField(
-                            value = viewModel.sortBy.replaceFirstChar { it.uppercase() },
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("Sort") },
-                            trailingIcon = { Icon(Icons.Filled.Sort, contentDescription = "Sort") },
-                            modifier = Modifier.fillMaxWidth().clickable { sortExpanded = true }
-                        )
+                        OutlinedButton(
+                            onClick = { sortExpanded = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Sort: ${viewModel.sortBy.replaceFirstChar { it.uppercase() }}")
+                        }
                         DropdownMenu(
                             expanded = sortExpanded,
                             onDismissRequest = { sortExpanded = false }
