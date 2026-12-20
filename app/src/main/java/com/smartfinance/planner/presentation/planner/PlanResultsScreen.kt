@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,10 +59,22 @@ fun PlanResultsScreen(
     viewModel: PlannerViewModel = hiltViewModel(),
     backStackEntry: androidx.navigation.NavBackStackEntry? = null
 ) {
-    // Read the selected strategy from the nav argument (fallback PRIORITY_FIRST).
+    // Read the selected strategy and the user-entered budget (paise) from the nav
+    // arguments. The budget is passed explicitly because this screen owns its OWN
+    // ViewModel (hiltViewModel scoped to this destination), so a plan generated on
+    // the inputs screen cannot be reused here. -1 / absent means "full balance".
     val planTypeArg = backStackEntry?.arguments?.getString("planType")
     val strategy = runCatching { PlanStrategy.valueOf(planTypeArg ?: "PRIORITY_FIRST") }
         .getOrDefault(PlanStrategy.PRIORITY_FIRST)
+    val budgetArg = backStackEntry?.arguments?.getString("budget")
+    val budgetPaise = budgetArg?.toLongOrNull()?.takeIf { it >= 0 }
+
+    // Regenerate with the exact budget the user entered on the inputs screen. The
+    // ViewModel's init generates a full-balance plan, so re-run on first composition
+    // (and whenever the budget/strategy arguments change) to respect the budget.
+    LaunchedEffect(budgetPaise, strategy) {
+        viewModel.generatePlans(strategy, budgetPaise)
+    }
 
     when (viewModel.uiState) {
         is PlannerViewModel.UiState.Loading -> {

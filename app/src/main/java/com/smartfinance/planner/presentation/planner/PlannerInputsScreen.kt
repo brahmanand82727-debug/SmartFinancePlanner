@@ -150,7 +150,9 @@ fun PlannerInputsScreen(
                             val budgetPaise = budgetText.trim().toLongOrNull()?.let { it * 100 }
                             viewModel.setBudgetPaise(budgetPaise)
                             viewModel.generatePlans(selectedStrategy, budgetPaise)
-                            navController.navigate("plan_results?planType=${selectedStrategy.name}")
+                            // Carry the budget (paise; -1 = full balance) so the results
+                            // screen — which owns its own ViewModel — regenerates with it.
+                            navController.navigate("plan_results?planType=${selectedStrategy.name}&budget=${budgetPaise ?: -1L}")
                         }
                     })
                 }

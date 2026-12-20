@@ -77,8 +77,11 @@ class MainActivity : ComponentActivity() {
                         PlannerInputsScreen(navController, hiltViewModel())
                     }
                     composable(
-                        route = "plan_results?planType={planType}",
-                        arguments = listOf(androidx.navigation.navArgument("planType") { type = NavType.StringType })
+                        route = "plan_results?planType={planType}&budget={budget}",
+                        arguments = listOf(
+                            androidx.navigation.navArgument("planType") { type = NavType.StringType },
+                            androidx.navigation.navArgument("budget") { type = NavType.StringType; defaultValue = "-1" }
+                        )
                     ) { backStackEntry ->
                         PlanResultsScreen(navController, hiltViewModel(), backStackEntry)
                     }
