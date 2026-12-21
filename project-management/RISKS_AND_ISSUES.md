@@ -161,3 +161,19 @@
 
 ### Still-open (unchanged)
 - None tied to this fix. The one documented caveat above (dialog click-through not directly completed live) remains for a quick manual confirmation.
+
+---
+
+## Phase 9.5 Plan Results UI-Only Polish / Residual Risks (2026-12-21)
+
+### Risk CLOSED: Buy Now list trapped in nested scroll box + bulky Re-plan card (fixed + verified)
+- **Observation:** Buy Now items lived in a nested `LazyColumn` inside the main `Column` (items trapped in a small scroll box, not scrolling with the main screen); Re-plan occupied a tall bulky card consuming vertical space.
+- **Fix:** `PlanResultsScreen.kt` — removed the nested Buy Now `LazyColumn`; the entire body is a **single `LazyColumn`** so items scroll naturally with the main screen. Re-plan Card replaced with a compact 2-row panel (budget field + Re-plan button / Include remaining (full balance)). Commit `0fd718f`.
+- **Verification:** 69/69 JVM unit tests pass (exit 0, no new tests); APK SHA-256 `03dcf92b8bdd5da3a6e219a31dd574a2bc513a08e58637474b2252fd4344b5f9` (17,733,818 bytes) installed on CPH2579 (needed uninstall first — signing-key mismatch vs prior build); live scroll confirmed single container (Budget Summary/Re-plan -> "Why this plan" -> "Compare All") + compact Re-plan present; logcat `AndroidRuntime:E` 0 fatals.
+- **Status:** 🟢 Closed (UI fixed + verified). No new High/Critical risk.
+
+### Caveat (documented, spot-check note)
+- Live plan returned **0 selected items** for the ₹5003 requirement (plan-engine/edge case, not a UI bug), so the populated Buy Now multi-row list couldn't be exercised live. Single-container scroll + compact Re-plan are proven; populated Buy Now item-list scroll can be spot-checked during final walkthrough.
+
+### Still-open (unchanged)
+- None tied to this fix.

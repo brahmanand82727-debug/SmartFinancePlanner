@@ -296,3 +296,26 @@ Code commit `08a0ece` + docs commit "docs: record Phase 9.1 verification and mil
 - Main file: `MainActivity.kt` (+37/−1).
 - Caveat: dialog click-through not directly completed live — empty plan produced during test run. Quick manual check: generate plan with >=1 item, tap "✓ Confirm Purchase".
 - No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.
+
+---
+
+## Phase 9.5 Plan Results UI-Only Polish — Done (2026-12-21)
+
+**Branch:** `fix/phase9.5-plan-results-ui`. Code commit `0fd718f` "fix: Phase 9.5 single LazyColumn scroll and compact Re-plan panel on PlanResultsScreen". Docs commit (separate) "docs: record Phase 9.5 Plan Results UI polish and milestone lock". Lightweight tag `milestone-phase9.5-plan-results-ui` on final HEAD; all 10 prior milestone tags untouched.
+
+### Task / status
+| Task | Status | Evidence |
+|------|--------|----------|
+| Remove nested Buy Now `LazyColumn` — single scroll container (items scroll with main screen) | ✅ Done | 0fd718f — single `LazyColumn` for whole body |
+| Replace bulky Re-plan Card with compact 2-row panel | ✅ Done | 0fd718f — budget+Re-plan row / Include remaining row |
+| 69/69 JVM unit tests pass | ✅ Done | :app:testDebugUnitTest exit 0 (no new tests) |
+| Live CPH2579: scroll confirms single container + compact Re-plan present, 0 fatals | ✅ Done | scroll summary/Re-plan -> "Why this plan" -> "Compare All"; logcat AndroidRuntime:E 0 |
+| APK SHA-256 03dcf92b… (17,733,818 bytes) | ✅ Done | installed on CPH2579 (uninstall first — signing-key mismatch) |
+| Caveat: 0 selected items live for ₹5003 requirement — populated Buy Now multi-row scroll spot-check note | ⚠️ Note | Noted for final walkthrough |
+| Update docs (PROJECT_STATUS/CHANGE_LOG/TASK_BOARD/RISKS_AND_ISSUES) + tag | ✅ This commit | see git lock |
+
+### Notes
+- UI-only on `PlanResultsScreen.kt` (+156/−146); no changes to KnapsackEngine, budget nav args, MainActivity, or ViewModel math.
+- Removed nested Buy Now `LazyColumn`; whole body is a single `LazyColumn`. Compact Re-plan = 2 rows.
+- Caveat: live plan returned 0 selected items for ₹5003 requirement (plan-engine/edge case, not UI) — populated Buy Now multi-row scroll can be spot-checked in final walkthrough.
+- No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.

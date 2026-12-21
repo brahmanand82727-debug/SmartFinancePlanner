@@ -313,3 +313,33 @@ On process death (not rotation), `MainActivity` restored a Navigation-Compose ba
 
 ### Git lock / notes
 Code commit `503b9da` + separate docs commit + lightweight tag `milestone-phase9.4-onboarding-backstack`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test evidence from the prior verified verification (live CPH2579, 0 fatals). Pre-existing onboarding nav-restore crash addressed by this fix (was a separate backlog item).
+
+
+---
+
+## Phase 9.5 Plan Results UI-Only Polish — Status (2026-12-21)
+
+**Branch:** `fix/phase9.5-plan-results-ui`. Code commit `0fd718f` "fix: Phase 9.5 single LazyColumn scroll and compact Re-plan panel on PlanResultsScreen". Docs commit (separate) "docs: record Phase 9.5 Plan Results UI polish and milestone lock". Lightweight tag `milestone-phase9.5-plan-results-ui` on final HEAD; all 10 prior milestone tags untouched.
+
+### Scope
+UI-only polish on `PlanResultsScreen.kt`. No changes to KnapsackEngine, budget nav args, MainActivity, or ViewModel math.
+
+### UI changes
+1. **Buy Now no longer trapped in a nested scroll box** — removed the inner `LazyColumn` for items; the whole body (Budget Summary → Re-plan → Buy Now items → "Why this plan" → action buttons) is now a **single `LazyColumn`** so items scroll naturally with the main screen.
+2. **Bulky Re-plan Card → compact 2-row panel** — replaced the tall card with a compact panel: budget field + **Re-plan** button on one row, **Include remaining (full balance)** on the next. Budget logic unchanged (paise, `-1` = full balance).
+
+### Tests
+- **69/69 JVM unit tests pass** (`:app:testDebugUnitTest`, exit 0) — no new tests required; UI-only change.
+
+### Live verification (CPH2579, `192.168.1.4:5555`)
+- Built APK SHA-256 `03dcf92b8bdd5da3a6e219a31dd574a2bc513a08e58637474b2252fd4344b5f9` (17,733,818 bytes), installed (needed `uninstall` first — signing-key mismatch vs prior build).
+- App launches, Dashboard → Plan Purchases → Generate Plan → Plan Results renders.
+- **Scroll verified:** swiping moved Budget Summary/Re-plan → "Why this plan" → "Compare All" — confirms a **single scroll container** (items no longer trapped in a nested box).
+- **Compact Re-plan verified:** "Include remaining (full balance)" present in the 2-row panel.
+- **logcat `-d -s AndroidRuntime:E`: 0 fatals.**
+
+### Caveat (spot-check note)
+- Live plan returned **0 selected items** for the ₹5003 requirement (plan-engine/edge case — not a UI bug), so the populated Buy Now *multi-row* list couldn't be exercised live. Single-container scroll + compact Re-plan are proven; populated Buy Now item-list scroll can be spot-checked during final walkthrough.
+
+### Git lock / notes
+Code commit `0fd718f` + separate docs commit + lightweight tag `milestone-phase9.5-plan-results-ui`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test/live evidence from the prior verified build (APK SHA `03dcf92b…`).
