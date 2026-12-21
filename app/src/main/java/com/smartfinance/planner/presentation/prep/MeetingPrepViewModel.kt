@@ -24,12 +24,14 @@ data class PrepUiState(
 )
 
 @HiltViewModel
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class MeetingPrepViewModel @Inject constructor(
     private val repo: MeetingPrepRepository
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
     private val selectedPersonId = MutableStateFlow<Long?>(null)
+    private val _selectedCategory = MutableStateFlow("All")
 
     val uiState: StateFlow<PrepUiState> = combine(
         repo.observePeople(),
@@ -47,11 +49,16 @@ class MeetingPrepViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PrepUiState())
 
     val selectedPersonWithPoints: StateFlow<PersonWithPoints?> =
-        selectedPersonId
-            .flatMapLatest { id ->
-                if (id == null) flowOf(null) else repo.observePersonWithPoints(id)
+        combine(selectedPersonId, _selectedCategory) { id, category -> id to category }
+            .flatMapLatest { (id, category) ->
+                if (id == null) flowOf(null)
+                else repo.observePersonWithPointsFiltered(id, category)
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val selectedCategory: StateFlow<String> = _selectedCategory
+
+    fun onCategoryChange(category: String) { _selectedCategory.value = category }
 
     fun onSearchQueryChange(query: String) { searchQuery.value = query }
 
@@ -66,9 +73,9 @@ class MeetingPrepViewModel @Inject constructor(
         viewModelScope.launch { repo.deletePerson(id) }
     }
 
-    fun addTalkingPoint(personId: Long, content: String) {
+    fun addTalkingPoint(personId: Long, content: String, category: String = "General") {
         if (content.isBlank()) return
-        viewModelScope.launch { repo.addTalkingPoint(personId, content) }
+        viewModelScope.launch { repo.addTalkingPoint(personId, content, category) }
     }
 
     fun toggleDiscussed(point: TalkingPoint) {

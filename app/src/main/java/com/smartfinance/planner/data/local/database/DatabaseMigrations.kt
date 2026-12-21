@@ -35,5 +35,12 @@ object DatabaseMigrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2)
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // Add category to talking_points. Existing rows default to 'General' (zero data loss).
+            db.execSQL("ALTER TABLE `talking_points` ADD COLUMN `category` TEXT NOT NULL DEFAULT 'General'")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

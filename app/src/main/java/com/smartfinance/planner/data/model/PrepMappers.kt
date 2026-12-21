@@ -8,5 +8,5 @@ import com.smartfinance.planner.domain.prep.model.TalkingPoint
 fun PersonEntity.toDomain(): Person = Person(id, name, note, updatedAt)
 fun Person.toEntity(): PersonEntity = PersonEntity(id, name, note, updatedAt)
 
-fun TalkingPointEntity.toDomain(): TalkingPoint = TalkingPoint(id, personId, content, isDiscussed, createdAt)
-fun TalkingPoint.toEntity(): TalkingPointEntity = TalkingPointEntity(id, personId, content, isDiscussed, createdAt)
+fun TalkingPointEntity.toDomain(): TalkingPoint = TalkingPoint(id, personId, content, isDiscussed, category, createdAt)
+fun TalkingPoint.toEntity(): TalkingPointEntity = TalkingPointEntity(id, personId, content, isDiscussed, category, createdAt)

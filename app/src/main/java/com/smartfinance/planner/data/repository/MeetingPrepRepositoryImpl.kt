@@ -37,6 +37,15 @@ class MeetingPrepRepositoryImpl @Inject constructor(
             )
         }
 
+    override fun observePersonWithPointsFiltered(personId: Long, category: String): Flow<PersonWithPoints?> =
+        combine(personDao.observeAll(), pointDao.observeByPersonAndCategory(personId, category)) { people, points ->
+            val person = people.firstOrNull { it.id == personId }?.toDomain() ?: return@combine null
+            PersonWithPoints(
+                person = person,
+                talkingPoints = points.map { it.toDomain() }
+            )
+        }
+
     override fun observePendingCounts(): Flow<Map<Long, Int>> =
         pointDao.observePendingCounts().map { rows -> rows.associate { it.personId to it.pending } }
 
@@ -50,8 +59,8 @@ class MeetingPrepRepositoryImpl @Inject constructor(
         personDao.deleteById(id) // talking points cascade via FK
     }
 
-    override suspend fun addTalkingPoint(personId: Long, content: String): Long =
-        pointDao.insert(TalkingPointEntity(personId = personId, content = content.trim(), createdAt = System.currentTimeMillis()))
+    override suspend fun addTalkingPoint(personId: Long, content: String, category: String): Long =
+        pointDao.insert(TalkingPointEntity(personId = personId, content = content.trim(), category = category, createdAt = System.currentTimeMillis()))
 
     override suspend fun updateTalkingPoint(point: TalkingPoint) =
         pointDao.update(point.toEntity())

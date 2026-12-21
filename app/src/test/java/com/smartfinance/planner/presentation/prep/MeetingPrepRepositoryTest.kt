@@ -118,4 +118,49 @@ class MeetingPrepRepositoryTest {
         assertEquals(" note ", priya.note) // note preserved as-is
         assertNotNull(priya.updatedAt)
     }
+
+    @Test
+    fun `addTalkingPoint saves category and filters by category`() = runBlocking {
+        val ramId = repo.addPerson("Ram")
+
+        repo.addTalkingPoint(ramId, "Pay rent", "Money")
+        repo.addTalkingPoint(ramId, "Fix deadline", "Urgent")
+        repo.addTalkingPoint(ramId, "Catch up", "General")
+
+        // Default add (no category) -> General
+        repo.addTalkingPoint(ramId, "Small talk")
+
+        // Filter: All returns 4
+        val all = repo.observePersonWithPointsFiltered(ramId, "All").first()?.talkingPoints
+        assertNotNull(all)
+        assertEquals(4, all!!.size)
+
+        // Filter: Money returns 1
+        val money = repo.observePersonWithPointsFiltered(ramId, "Money").first()?.talkingPoints
+        assertEquals(1, money!!.size)
+        assertEquals("Pay rent", money.first().content)
+        assertEquals("Money", money.first().category)
+
+        // Filter: Urgent returns 1
+        val urgent = repo.observePersonWithPointsFiltered(ramId, "Urgent").first()?.talkingPoints
+        assertEquals(1, urgent!!.size)
+        assertEquals("Fix deadline", urgent.first().content)
+
+        // Filter: General returns 2 (the explicit General + default)
+        val general = repo.observePersonWithPointsFiltered(ramId, "General").first()?.talkingPoints
+        assertEquals(2, general!!.size)
+
+        // Filter: Personal returns 0
+        val personal = repo.observePersonWithPointsFiltered(ramId, "Personal").first()?.talkingPoints
+        assertEquals(0, personal!!.size)
+    }
+
+    @Test
+    fun `pre-existing points default to General category`() = runBlocking {
+        val ramId = repo.addPerson("Ram")
+        val id = repo.addTalkingPoint(ramId, "Legacy point") // no category -> General
+        val point = repo.observePersonWithPointsFiltered(ramId, "All").first()?.talkingPoints?.first { it.id == id }
+        assertNotNull(point)
+        assertEquals("General", point!!.category)
+    }
 }

@@ -18,7 +18,7 @@ import com.smartfinance.planner.data.local.entity.*
         PersonEntity::class,
         TalkingPointEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

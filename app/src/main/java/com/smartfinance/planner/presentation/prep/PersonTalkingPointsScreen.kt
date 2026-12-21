@@ -1,5 +1,6 @@
 package com.smartfinance.planner.presentation.prep
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,14 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +50,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 
+val PREP_CATEGORIES = listOf("All", "Urgent", "Money", "Work", "Personal", "General")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PersonTalkingPointsScreen(
@@ -53,7 +60,9 @@ fun PersonTalkingPointsScreen(
     viewModel: MeetingPrepViewModel = hiltViewModel()
 ) {
     val points by viewModel.selectedPersonWithPoints.collectAsStateWithLifecycle()
+    val selectedCategory by viewModel.selectedCategory.collectAsStateWithLifecycle()
     var newPoint by remember { mutableStateOf("") }
+    var newPointCategory by remember { mutableStateOf("General") }
     var showDeletePerson by remember { mutableStateOf(false) }
 
     // This screen has its own ViewModel instance; seed it with the person from the route.
@@ -94,11 +103,11 @@ fun PersonTalkingPointsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             )
 
-            // Quick-add row
+            // Quick-add row with compact category selector
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
@@ -113,13 +122,52 @@ fun PersonTalkingPointsScreen(
                 Button(
                     onClick = {
                         if (newPoint.isNotBlank()) {
-                            viewModel.addTalkingPoint(personId, newPoint)
+                            viewModel.addTalkingPoint(personId, newPoint, newPointCategory)
                             newPoint = ""
                         }
                     },
                     enabled = newPoint.isNotBlank()
                 ) {
                     Text("Add")
+                }
+            }
+
+            // Compact category selector for the new point
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Category:", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(end = 8.dp))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    PREP_CATEGORIES.filter { it != "All" }.forEach { cat ->
+                        FilterChip(
+                            selected = newPointCategory == cat,
+                            onClick = { newPointCategory = cat },
+                            label = { Text(cat, style = MaterialTheme.typography.labelSmall) }
+                        )
+                    }
+                }
+            }
+
+            // Horizontal filter chips above the list
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                PREP_CATEGORIES.forEach { cat ->
+                    FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = { viewModel.onCategoryChange(cat) },
+                        label = { Text(cat) }
+                    )
                 }
             }
 
@@ -132,7 +180,8 @@ fun PersonTalkingPointsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No talking points yet. Add one above.",
+                        text = if (selectedCategory == "All") "No talking points yet. Add one above."
+                               else "No $selectedCategory points. Try another filter.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -193,8 +242,37 @@ private fun TalkingPointRow(
             textDecoration = if (point.isDiscussed) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
             color = if (point.isDiscussed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
         )
+        CategoryBadge(category = point.category, isDiscussed = point.isDiscussed)
         IconButton(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = "Delete point", tint = MaterialTheme.colorScheme.error)
         }
     }
+}
+
+@Composable
+private fun CategoryBadge(category: String, isDiscussed: Boolean) {
+    val container = when (category) {
+        "Urgent" -> MaterialTheme.colorScheme.errorContainer
+        "Money" -> MaterialTheme.colorScheme.tertiaryContainer
+        "Work" -> MaterialTheme.colorScheme.secondaryContainer
+        "Personal" -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val content = when (category) {
+        "Urgent" -> MaterialTheme.colorScheme.onErrorContainer
+        "Money" -> MaterialTheme.colorScheme.onTertiaryContainer
+        "Work" -> MaterialTheme.colorScheme.onSecondaryContainer
+        "Personal" -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    AssistChip(
+        onClick = {},
+        label = { Text(category, style = MaterialTheme.typography.labelSmall) },
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = container,
+            labelColor = content
+        ),
+        modifier = Modifier.padding(horizontal = 4.dp),
+        enabled = !isDiscussed
+    )
 }

@@ -14,6 +14,10 @@ interface TalkingPointDao {
     @Query("SELECT * FROM talking_points WHERE personId = :personId ORDER BY createdAt ASC")
     fun observeByPerson(personId: Long): Flow<List<TalkingPointEntity>>
 
+    // Filtered by category. "All" returns every point for the person.
+    @Query("SELECT * FROM talking_points WHERE personId = :personId AND (:category = 'All' OR category = :category) ORDER BY createdAt ASC")
+    fun observeByPersonAndCategory(personId: Long, category: String): Flow<List<TalkingPointEntity>>
+
     @Query("SELECT * FROM talking_points WHERE id = :id")
     suspend fun getById(id: Long): TalkingPointEntity?
 

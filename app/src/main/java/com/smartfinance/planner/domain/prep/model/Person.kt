@@ -12,5 +12,6 @@ data class TalkingPoint(
     val personId: Long,
     val content: String,
     val isDiscussed: Boolean = false,
+    val category: String = "General",
     val createdAt: Long = 0
 )
