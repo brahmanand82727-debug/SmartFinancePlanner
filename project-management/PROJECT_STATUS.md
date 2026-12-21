@@ -370,3 +370,33 @@ UI-only polish on `DashboardScreen.kt` (footer/bottom-bar). No changes to Knapsa
 
 ### Git lock / notes
 Code commit `1994a96` + separate docs commit + lightweight tag `milestone-phase9.6-dashboard-footer`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test/live evidence from the prior verified build (APK SHA `adf1edb0…`).
+
+
+---
+
+## Phase 9.7 PlanResultsScreen Re-plan Button — Status (2026-12-21)
+
+**Branch:** `fix/phase9.7-replan-button`. Code commit `6262d2a` "fix: Phase 9.7 replace inline Re-plan card with AlertDialog button on PlanResultsScreen". Docs commit (separate) "docs: record Phase 9.7 PlanResultsScreen Re-plan button and milestone lock". Lightweight tag `milestone-phase9.7-replan-button` on final HEAD; all 12 prior milestone tags untouched.
+
+### Scope
+UI-only update on `PlanResultsScreen.kt`. No changes to KnapsackEngine, MainActivity, DashboardScreen.kt, or ViewModel math.
+
+### UI changes
+1. **Removed the inline 2-row Re-plan card** (budget text field + Re-plan button + "Include remaining (full balance)" toggle row) from the main LazyColumn body — the Buy Now list now gets full vertical space.
+2. **Added a single compact Re-plan button** (`OutlinedButton` "🔄 Re-plan (respects budget)") in the action row; tapping it opens a lightweight `AlertDialog` with: Budget ₹ field, "Include remaining (full balance)" checkbox, Apply/Cancel. Apply reuses the exact existing logic — `setBudgetPaise(null)` + `generatePlans(strategy, null)` when the toggle is on, else `setBudgetPaise(budget₹*100)` + `generatePlans(strategy, b)`.
+3. Removed the now-unused `replanBudget`/`onReplanBudgetChange` params from the caller/`renderPlanResults` signature; the dialog keeps its own local state (`replanDialogOpen`, `replanBudget`, `includeRemaining`).
+
+### Tests
+- **69/69 JVM unit tests pass** (`:app:testDebugUnitTest`, exit 0) — no new tests; UI-only change.
+
+### Live verification (CPH2579, `192.168.1.4:5555`)
+- APK SHA-256 `1aadda66ceda467ed6d0916225214ed02cda38824d5605345e578f6ea6e84143` (17,901,444 bytes) installed on CPH2579.
+- **No inline panel:** Plan Results body shows Budget Summary + Buy Now items only; no inline "Re-plan (respects budget)" card / "Include remaining" / budget field in the scrolling body.
+- **Single Re-plan button present:** "🔄 Re-plan (respects budget)" (bounds ~172-549, 1424-1464).
+- **Tap works:** opens AlertDialog with "Re-plan" title, "Budget ₹" field, "Include remaining (full balance)" toggle, Cancel/Apply.
+- **Apply works:** closes dialog and re-plans back to "Plan Results: BALANCED" + Re-plan button, no crash.
+- **logcat `-d -s AndroidRuntime:E`: 0 fatals.**
+- **Flakiness note:** intermittent `uiautomator dump` partial/truncated captures (occasionally 1 node / missing action-row nodes) and transient `mCurrentFocus=null` on the device during the run; the dialog/re-plan flow itself was verified with full dumps.
+
+### Git lock / notes
+Code commit `6262d2a` + separate docs commit + lightweight tag `milestone-phase9.7-replan-button`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test/live evidence from the prior verified build (APK SHA `1aadda66…`).

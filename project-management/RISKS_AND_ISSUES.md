@@ -190,3 +190,17 @@
 
 ### Still-open (unchanged)
 - None tied to this fix.
+
+---
+
+## Phase 9.7 PlanResultsScreen Re-plan Button / Residual Risks (2026-12-21)
+
+### Risk CLOSED: inline Re-plan card crowded the Buy Now list (fixed + verified)
+- **Observation:** a 2-row inline Re-plan card (budget field + Re-plan button + "Include remaining" toggle) occupied vertical space in the PlanResults LazyColumn, reducing the Buy Now list height.
+- **Fix:** `PlanResultsScreen.kt` — removed the inline Re-plan card; added a single compact `OutlinedButton` "🔄 Re-plan (respects budget)" in the action row that opens a lightweight `AlertDialog` (Budget ₹ field + "Include remaining (full balance)" checkbox + Apply/Cancel), reusing `setBudgetPaise` / `generatePlans` (null = full balance when toggle on, else budget×100 paise). Removed unused `replanBudget`/`onReplanBudgetChange` params. Commit `6262d2a`.
+- **Verification:** 69/69 JVM unit tests pass (exit 0, no new tests); APK SHA-256 `1aadda66ceda467ed6d0916225214ed02cda38824d5605345e578f6ea6e84143` (17,901,444 bytes) installed on CPH2579; live: no inline panel, single Re-plan button present, tap opens dialog (Budget/Include remaining/Apply-Cancel), Apply re-plans back to results, logcat `AndroidRuntime:E` 0 fatals.
+- **Flakiness note:** intermittent `uiautomator dump` partial/truncated captures and transient `mCurrentFocus=null` on the device during the live run; the dialog/re-plan flow was verified with full dumps.
+- **Status:** 🟢 Closed (UI fixed + verified). No new High/Critical risk.
+
+### Still-open (unchanged)
+- None tied to this fix.

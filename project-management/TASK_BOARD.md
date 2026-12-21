@@ -341,3 +341,26 @@ Code commit `08a0ece` + docs commit "docs: record Phase 9.1 verification and mil
 - UI-only on `DashboardScreen.kt` (+41/−5); no changes to KnapsackEngine, MainActivity, PlanResultsScreen.kt, or ViewModel math.
 - Footer changes: spacing (16/8 padding), labels/touch targets (11sp footerLabel + 24dp icons), insets (navigationBarsPadding on bar + content).
 - No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.
+
+---
+
+## Phase 9.7 PlanResultsScreen Re-plan Button — Done (2026-12-21)
+
+**Branch:** `fix/phase9.7-replan-button`. Code commit `6262d2a` "fix: Phase 9.7 replace inline Re-plan card with AlertDialog button on PlanResultsScreen". Docs commit (separate) "docs: record Phase 9.7 PlanResultsScreen Re-plan button and milestone lock". Lightweight tag `milestone-phase9.7-replan-button` on final HEAD; all 12 prior milestone tags untouched.
+
+### Task / status
+| Task | Status | Evidence |
+|------|--------|----------|
+| Remove inline 2-row Re-plan card from LazyColumn body | ✅ Done | 6262d2a |
+| Add single compact OutlinedButton Re-plan + AlertDialog (Budget field + Include remaining toggle + Apply/Cancel) reusing setBudgetPaise/generatePlans | ✅ Done | 6262d2a |
+| Remove unused replanBudget/onReplanBudgetChange params | ✅ Done | 6262d2a |
+| 69/69 JVM unit tests pass | ✅ Done | :app:testDebugUnitTest exit 0 (no new tests) |
+| Live CPH2579: no inline panel, single button present, tap opens dialog, Apply re-plans, 0 fatals | ✅ Done | logcat AndroidRuntime:E 0; uiautomator dump flakiness noted |
+| APK SHA-256 1aadda66… (17,901,444 bytes) | ✅ Done | installed on CPH2579 |
+| Update docs (PROJECT_STATUS/CHANGE_LOG/TASK_BOARD/RISKS_AND_ISSUES) + tag | ✅ This commit | see git lock |
+
+### Notes
+- UI-only on `PlanResultsScreen.kt` (+80/−69); no changes to KnapsackEngine, MainActivity, DashboardScreen.kt, or ViewModel math.
+- Re-plan flow: button -> AlertDialog (Budget + Include remaining + Apply/Cancel) -> Apply calls setBudgetPaise/generatePlans (null for full balance when toggle on).
+- Flakiness: intermittent uiautomator dump partial captures / transient mCurrentFocus=null during live run; flow verified with full dumps.
+- No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.
