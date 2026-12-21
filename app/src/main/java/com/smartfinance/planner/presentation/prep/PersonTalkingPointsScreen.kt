@@ -24,7 +24,12 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,6 +73,10 @@ fun PersonTalkingPointsScreen(
     var editingPoint by remember { mutableStateOf<com.smartfinance.planner.domain.prep.model.TalkingPoint?>(null) }
     var editContent by remember { mutableStateOf("") }
     var editCategory by remember { mutableStateOf("General") }
+    // Dropdown expanded state for filter + add + edit selectors
+    var filterOpen by remember { mutableStateOf(false) }
+    var addCatOpen by remember { mutableStateOf(false) }
+    var editCatOpen by remember { mutableStateOf(false) }
 
     // This screen has its own ViewModel instance; seed it with the person from the route.
     LaunchedEffect(personId) { viewModel.selectPerson(personId) }
@@ -136,44 +145,31 @@ fun PersonTalkingPointsScreen(
                 }
             }
 
-            // Compact category selector for the new point
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Category:", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(end = 8.dp))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    PREP_CATEGORIES.filter { it != "All" }.forEach { cat ->
-                        FilterChip(
-                            selected = newPointCategory == cat,
-                            onClick = { newPointCategory = cat },
-                            label = { Text(cat, style = MaterialTheme.typography.labelSmall) }
-                        )
-                    }
-                }
-            }
+            // Compact category dropdown for the new point (defaults to General)
+                CategoryDropdown(
+                    label = "Category",
+                    selected = newPointCategory,
+                    options = PREP_CATEGORIES.filter { it != "All" },
+                    onSelect = { newPointCategory = it },
+                    expanded = addCatOpen,
+                    onExpandedChange = { addCatOpen = it },
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .fillMaxWidth()
+                )
 
-            // Horizontal filter chips above the list
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                PREP_CATEGORIES.forEach { cat ->
-                    FilterChip(
-                        selected = selectedCategory == cat,
-                        onClick = { viewModel.onCategoryChange(cat) },
-                        label = { Text(cat) }
-                    )
-                }
-            }
+            // Compact category filter dropdown above the list (reactive flow preserved)
+                CategoryDropdown(
+                    label = "Filter by category",
+                    selected = selectedCategory,
+                    options = PREP_CATEGORIES, // includes All
+                    onSelect = { viewModel.onCategoryChange(it) },
+                    expanded = filterOpen,
+                    onExpandedChange = { filterOpen = it },
+                    modifier = Modifier
+                        .padding(vertical = 4.dp)
+                        .fillMaxWidth()
+                )
 
             val list = points?.talkingPoints
             if (list.isNullOrEmpty()) {
@@ -238,18 +234,15 @@ fun PersonTalkingPointsScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        PREP_CATEGORIES.filter { it != "All" }.forEach { cat ->
-                            FilterChip(
-                                selected = editCategory == cat,
-                                onClick = { editCategory = cat },
-                                label = { Text(cat, style = MaterialTheme.typography.labelSmall) }
-                            )
-                        }
-                    }
+                    CategoryDropdown(
+                        label = "Category",
+                        selected = editCategory,
+                        options = PREP_CATEGORIES.filter { it != "All" },
+                        onSelect = { editCategory = it },
+                        expanded = editCatOpen,
+                        onExpandedChange = { editCatOpen = it },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             },
             confirmButton = {
@@ -294,6 +287,46 @@ private fun TalkingPointRow(
         }
         IconButton(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = "Delete point", tint = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun CategoryDropdown(
+    label: String,
+    selected: String,
+    options: List<String>,
+    onSelect: (String) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = selected,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier
+                .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
+                .fillMaxWidth()
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
+            options.forEach { opt ->
+                DropdownMenuItem(
+                    text = { Text(opt) },
+                    onClick = {
+                        onSelect(opt)
+                        onExpandedChange(false)
+                    }
+                )
+            }
         }
     }
 }
