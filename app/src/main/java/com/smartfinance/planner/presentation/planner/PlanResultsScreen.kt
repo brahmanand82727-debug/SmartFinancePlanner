@@ -146,146 +146,152 @@ fun renderPlanResults(
             )
         }
     ) { padding ->
-        Column(
+        // Single scrollable body: budget summary, compact re-plan controls, the
+        // Buy Now list, the explanation and the action buttons all scroll together
+        // so the Buy Now items are NOT trapped in a small nested scroll box.
+        LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Budget Summary
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.CardDefaults.cardColors(
-                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
-                )
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Available for Purchases", fontSize = 14.sp)
-                        Text("₹${planOutput.remainingBalance + planOutput.totalCost}", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Total Selected", fontSize = 14.sp)
-                        Text("₹${planOutput.totalCost}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
-                    }
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Remaining Balance", fontSize = 14.sp)
-                        Text("₹${planOutput.remainingBalance}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = androidx.compose.material3.MaterialTheme.colorScheme.secondary)
-                    }
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Items Selected", fontSize = 14.sp)
-                        Text("${planOutput.selectedItems.size}", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
-            // Re-plan controls: edit budget and re-run Priority-First respecting the budget,
-            // or "include remaining" to switch to the full account balance.
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.CardDefaults.cardColors(
-                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
-                )
-            ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Re-plan (respects budget)", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedTextField(
-                            value = replanBudget,
-                            onValueChange = onReplanBudgetChange,
-                            label = { Text("Budget ₹", fontSize = 12.sp) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f)
-                        )
-                        SecondaryButton(
-                            text = "Re-plan",
-                            onClick = {
-                                val b = replanBudget.trim().toLongOrNull()?.let { it * 100 }
-                                viewModel.setBudgetPaise(b)
-                                viewModel.generatePlans(strategy, b)
-                            }
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        SecondaryButton(
-                            text = "Include remaining (full balance)",
-                            onClick = {
-                                viewModel.setBudgetPaise(null)
-                                viewModel.generatePlans(strategy, null)
-                            }
-                        )
-                    }
-                }
-            }
-
-            // Buy Now Items
-            if (planOutput.selectedItems.isNotEmpty()) {
-                Text("Buy Now", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                LazyColumn(
+            item {
+                Card(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    colors = androidx.compose.material3.CardDefaults.cardColors(
+                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                    )
                 ) {
-                    items(planOutput.selectedItems) { item ->
-                        Card(
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = androidx.compose.material3.CardDefaults.cardColors(
-                                containerColor = if (planOutput.strategy == PlanStrategy.BALANCED)
-                                    androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
-                                else androidx.compose.material3.MaterialTheme.colorScheme.surface
-                            )
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = item.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                    AssistChip(
-                                        onClick = {},
-                                        label = {
-                                            Text("${item.priority.name} / ${item.needWant.name}", fontSize = 10.sp)
-                                        },
-                                        colors = AssistChipDefaults.assistChipColors(
-                                            containerColor = when (item.priority.name) {
-                                                "CRITICAL" -> androidx.compose.material3.MaterialTheme.colorScheme.errorContainer
-                                                "HIGH" -> androidx.compose.material3.MaterialTheme.colorScheme.tertiaryContainer
-                                                "MEDIUM" -> androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
-                                                "LOW" -> androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
-                                                else -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
-                                            }
-                                        )
-                                    )
+                            Text("Available for Purchases", fontSize = 14.sp)
+                            Text("₹${planOutput.remainingBalance + planOutput.totalCost}", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Total Selected", fontSize = 14.sp)
+                            Text("₹${planOutput.totalCost}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
+                        }
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Remaining Balance", fontSize = 14.sp)
+                            Text("₹${planOutput.remainingBalance}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = androidx.compose.material3.MaterialTheme.colorScheme.secondary)
+                        }
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Items Selected", fontSize = 14.sp)
+                            Text("${planOutput.selectedItems.size}", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Compact Re-plan controls: one row with a budget field + Re-plan, and a
+            // second row with "Include remaining". Kept in a light card but collapsed
+            // to two short rows to free vertical space for the results list.
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = androidx.compose.material3.CardDefaults.cardColors(
+                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Re-plan (respects budget)", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedTextField(
+                                value = replanBudget,
+                                onValueChange = onReplanBudgetChange,
+                                label = { Text("Budget ₹", fontSize = 12.sp) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f)
+                            )
+                            SecondaryButton(
+                                text = "Re-plan",
+                                onClick = {
+                                    val b = replanBudget.trim().toLongOrNull()?.let { it * 100 }
+                                    viewModel.setBudgetPaise(b)
+                                    viewModel.generatePlans(strategy, b)
                                 }
-                                androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text("${item.plannedQuantity} × ₹${item.unitPrice} = ₹${item.plannedQuantity * item.unitPrice}", fontSize = 12.sp)
-                                    if (planOutput.perItemReasons.containsKey(item.requirementId)) {
-                                        Text(planOutput.perItemReasons[item.requirementId]!!, fontSize = 10.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SecondaryButton(
+                                text = "Include remaining (full balance)",
+                                onClick = {
+                                    viewModel.setBudgetPaise(null)
+                                    viewModel.generatePlans(strategy, null)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Buy Now Items — scroll with the main screen (this LazyColumn is the
+            // single scroll container), so items are NOT trapped in a nested box.
+            if (planOutput.selectedItems.isNotEmpty()) {
+                item {
+                    Text("Buy Now", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+                items(planOutput.selectedItems) { item ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = androidx.compose.material3.CardDefaults.cardColors(
+                            containerColor = if (planOutput.strategy == PlanStrategy.BALANCED)
+                                androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                            else androidx.compose.material3.MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(text = item.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                AssistChip(
+                                    onClick = {},
+                                    label = {
+                                        Text("${item.priority.name} / ${item.needWant.name}", fontSize = 10.sp)
+                                    },
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = when (item.priority.name) {
+                                            "CRITICAL" -> androidx.compose.material3.MaterialTheme.colorScheme.errorContainer
+                                            "HIGH" -> androidx.compose.material3.MaterialTheme.colorScheme.tertiaryContainer
+                                            "MEDIUM" -> androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
+                                            "LOW" -> androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                                            else -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+                                        }
+                                    )
+                                )
+                            }
+                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("${item.plannedQuantity} × ₹${item.unitPrice} = ₹${item.plannedQuantity * item.unitPrice}", fontSize = 12.sp)
+                                if (planOutput.perItemReasons.containsKey(item.requirementId)) {
+                                    Text(planOutput.perItemReasons[item.requirementId]!!, fontSize = 10.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -294,30 +300,34 @@ fun renderPlanResults(
             }
 
             // Explanation
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.CardDefaults.cardColors(
-                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
-                )
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Why this plan?", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
-                    Text(planOutput.explanation, fontSize = 12.sp)
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = androidx.compose.material3.CardDefaults.cardColors(
+                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("Why this plan?", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
+                        Text(planOutput.explanation, fontSize = 12.sp)
+                    }
                 }
             }
 
             // Action Buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SecondaryButton("📋 Compare All", onClick = {
-                    // TODO: Navigate to comparison view
-                })
-                PrimaryButton("✓ Confirm Purchase", onClick = {
-                    navController.navigate("purchase_confirmation?planType=${strategy.name}")
-                })
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SecondaryButton("📋 Compare All", onClick = {
+                        // TODO: Navigate to comparison view
+                    })
+                    PrimaryButton("✓ Confirm Purchase", onClick = {
+                        navController.navigate("purchase_confirmation?planType=${strategy.name}")
+                    })
+                }
             }
         }
     }
