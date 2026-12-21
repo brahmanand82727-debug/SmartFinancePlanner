@@ -204,3 +204,16 @@
 
 ### Still-open (unchanged)
 - None tied to this fix.
+
+---
+
+## Release/signing-r8 / Residual Risks (2026-12-21)
+
+### Risk OPEN (medium): release APK signs with the repo debug keystore (not a dedicated release key)
+- **Observation:** the `release/signing-r8` build (`f5e7ef5`) produces a signed v2 release APK but, with no dedicated release keystore configured (`KS_PATH`/`STORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` unset), it falls back to the repo `debug.keystore`. The resulting APK (`ceb1400a5726b82cda3e40829a53b5c410ccec04644faf8f167666237eea84a8`, 9,589,908 bytes) is buildable/shareable but **not** signed with a production key, so it is not suitable as a shipped store release without re-signing.
+- **Mitigation:** `signingConfigs.create("release")` already reads env vars or gitignored `local.properties` and falls back cleanly (unsigned if no keystore). To resolve: supply the env vars/local.properties and rebuild — no source change.
+- **Build-config risk (closed/minor):** earlier R8 syntax errors from invalid `@dagger.hilt.InstallIn`/`@dagger.hilt.Inject` member rules were removed and replaced with keep-all `dagger.hilt.**`; final build has **no R8 warnings**, minify+shrink on, 69/69 tests.
+- **Status:** 🟡 Open (keystore substitution pending a real release key). Build/R8/prod-buildable aspects are 🟢 verified.
+
+### Still-open (unchanged)
+- None tied to this fix other than the debug-keystore fallback above.

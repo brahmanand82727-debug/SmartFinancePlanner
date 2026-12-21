@@ -364,3 +364,26 @@ Code commit `08a0ece` + docs commit "docs: record Phase 9.1 verification and mil
 - Re-plan flow: button -> AlertDialog (Budget + Include remaining + Apply/Cancel) -> Apply calls setBudgetPaise/generatePlans (null for full balance when toggle on).
 - Flakiness: intermittent uiautomator dump partial captures / transient mCurrentFocus=null during live run; flow verified with full dumps.
 - No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.
+
+---
+
+## Release/signing-r8 — Done (2026-12-21)
+
+**Branch:** `release/signing-r8` (from `master` @ `071bbc3`). Code commit `f5e7ef5` "build: enable R8 minify, resource shrinking, and env-based release signing". Docs commit (separate) "docs: record release/signing-r8 build and v1.0 release-ready lock". Lightweight tag `milestone-v1.0-release-ready` on final HEAD; all 13 prior milestone tags untouched.
+
+### Task / status
+| Task | Status | Evidence |
+|------|--------|----------|
+| New `app/proguard-rules.pro` (conservative Kotlin/Compose/Hilt/Room keep rules) | ✅ Done | f5e7ef5 (68 lines) |
+| `signingConfigs.create("release")` from env/local.properties, unsigned-no-crash fallback | ✅ Done | f5e7ef5 |
+| Enable `isMinifyEnabled = true` (+ `isShrinkResources = true`) on release | ✅ Done | f5e7ef5 |
+| `testDebugUnitTest` + `assembleRelease` BUILD SUCCESSFUL | ✅ Done | exit 0 |
+| 69/69 unit tests pass | ✅ Done | 0 failures/0 skipped |
+| No R8/minify warnings | ✅ Done | log clean |
+| Release APK 9,589,908 bytes, SHA `ceb1400a…`, signed v2/1 signer | ✅ Done | apksigner verify |
+| Update docs (PROJECT_STATUS/CHANGE_LOG/TASK_BOARD/RISKS_AND_ISSUES) + tag | ✅ This commit | see git lock |
+
+### Notes
+- Build config only; no Kotlin source / KnapsackEngine / ViewModel math / UI changes; no secrets committed (keystores + local.properties gitignored).
+- **Keystore note:** current build signs with the repo `debug.keystore` fallback (no dedicated release key configured) — shareable/buildable but not production-identical; supply `KS_PATH`/`STORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` (env or gitignored local.properties) to switch to a real release key.
+- No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.

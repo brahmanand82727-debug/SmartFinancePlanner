@@ -400,3 +400,31 @@ UI-only update on `PlanResultsScreen.kt`. No changes to KnapsackEngine, MainActi
 
 ### Git lock / notes
 Code commit `6262d2a` + separate docs commit + lightweight tag `milestone-phase9.7-replan-button`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test/live evidence from the prior verified build (APK SHA `1aadda66…`).
+
+
+---
+
+## Release/signing-r8 — Status (2026-12-21)
+
+**Branch:** `release/signing-r8` (from `master` @ `071bbc3`). Code commit `f5e7ef5` "build: enable R8 minify, resource shrinking, and env-based release signing". Docs commit (separate) "docs: record release/signing-r8 build and v1.0 release-ready lock". Lightweight tag `milestone-v1.0-release-ready` on final HEAD; all 13 prior milestone tags untouched.
+
+### Scope
+Release build configuration only. `app/build.gradle.kts` (signing config + minify/shrink on release) and new `app/proguard-rules.pro`. No changes to Kotlin source, KnapsackEngine, ViewModel math, or any app UI; no secrets committed.
+
+### Release build changes
+- `app/build.gradle.kts`: added `signingConfigs.create("release")` reading keystore path/store password/key alias/key password from **environment variables or `local.properties`** (`KS_PATH`/`RELEASE_STORE_FILE`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`/`KEY_ALIAS_PASSWORD`), with fallback to the repo `debug.keystore` and unsigned (no-crash) when no keystore exists. Release buildType now sets `isMinifyEnabled = true`, `isShrinkResources = true`, using `proguard-android-optimize.txt` + `proguard-rules.pro`.
+- `app/proguard-rules.pro` (new, 68 lines): conservative keep rules for Kotlin, Jetpack Compose, Hilt/DI, Room (entities/DAOs/database/converters/schema), and Gson/backup DTOs; `-dontwarn` guards. (Invalid `@dagger.hilt.InstallIn`/`@dagger.hilt.Inject` member rules removed; replaced by keep-all `dagger.hilt.**` packages.)
+
+### Build / verification
+- `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx3072m"` → **BUILD SUCCESSFUL**.
+- **69/69 unit tests pass, 0 failures, 0 skipped.**
+- **R8/minify warnings: none** (only unrelated AGP compileSdk-35 deprecation notices).
+- **Release APK:** `app/build/outputs/apk/release/app-release.apk`, **9,589,908 bytes**, **SHA-256 `ceb1400a5726b82cda3e40829a53b5c410ccec04644faf8f167666237eea84a8`**.
+- **Signed:** verified v2 scheme, 1 signer.
+
+### Keystore note (important)
+- The current build signs with the **repo `debug.keystore` fallback** because no dedicated release keystore was configured (`KS_PATH` etc. unset). This makes the APK shareable/buildable but **not** a production-identical release key.
+- To use a real release key, supply `KS_PATH`/`STORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` (env) or in gitignored `local.properties`, then rebuild — no other change needed.
+
+### Git lock / notes
+Code commit `f5e7ef5` + separate docs commit + lightweight tag `milestone-v1.0-release-ready`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — evidence from the prior verified build (APK SHA `ceb1400a…`, 9,589,908 bytes, 69/69).
