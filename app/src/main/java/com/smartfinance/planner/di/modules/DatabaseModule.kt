@@ -7,6 +7,8 @@ import com.smartfinance.planner.data.local.database.DatabaseMigrations
 import com.smartfinance.planner.data.local.dao.*
 import com.smartfinance.planner.data.local.database.RoomTransactionRunner
 import com.smartfinance.planner.domain.common.TransactionRunner
+import com.smartfinance.planner.domain.prep.repository.MeetingPrepRepository
+import com.smartfinance.planner.data.repository.MeetingPrepRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -49,4 +51,19 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun providePlanResultDao(db: AppDatabase): PlanResultDao = db.planResultDao()
+
+    @Provides
+    @Singleton
+    fun providePersonDao(db: AppDatabase): PersonDao = db.personDao()
+
+    @Provides
+    @Singleton
+    fun provideTalkingPointDao(db: AppDatabase): TalkingPointDao = db.talkingPointDao()
+
+    @Provides
+    @Singleton
+    fun provideMeetingPrepRepository(
+        personDao: PersonDao,
+        talkingPointDao: TalkingPointDao
+    ): MeetingPrepRepository = MeetingPrepRepositoryImpl(personDao, talkingPointDao)
 }

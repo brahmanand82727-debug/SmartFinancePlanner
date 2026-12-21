@@ -32,6 +32,8 @@ import com.smartfinance.planner.presentation.planner.PurchaseConfirmationScreen
 import com.smartfinance.planner.presentation.planner.PlanResultsScreen
 import com.smartfinance.planner.presentation.planner.PlannerInputsScreen
 import com.smartfinance.planner.presentation.planner.PlannerViewModel
+import com.smartfinance.planner.presentation.prep.PeopleListScreen
+import com.smartfinance.planner.presentation.prep.PersonTalkingPointsScreen
 import com.smartfinance.planner.presentation.requirements.AddEditRequirementScreen
 import com.smartfinance.planner.presentation.requirements.RequirementListScreen
 import com.smartfinance.planner.presentation.requirements.RequirementViewModel
@@ -132,6 +134,16 @@ class MainActivity : ComponentActivity() {
                     }
                     composable(AppRoute.Settings.toString()) {
                         SettingsScreen(navController, hiltViewModel())
+                    }
+                    composable(AppRoute.MeetingPrep.toString()) {
+                        PeopleListScreen(navController, hiltViewModel())
+                    }
+                    composable(
+                        route = "person_points/{personId}",
+                        arguments = listOf(androidx.navigation.navArgument("personId") { type = NavType.LongType })
+                    ) { backStackEntry ->
+                        val personId = backStackEntry.arguments?.getLong("personId") ?: 0L
+                        PersonTalkingPointsScreen(personId, navController, hiltViewModel())
                     }
                     composable(AppRoute.Onboarding.toString()) {
                         OnboardingScreen(navController, hiltViewModel())

@@ -18,6 +18,7 @@ import kotlinx.serialization.Serializable
     ) : AppRoute
     @Serializable object History : AppRoute
     @Serializable object Settings : AppRoute
+    @Serializable object MeetingPrep : AppRoute
     @Serializable object Onboarding : AppRoute
 }
 

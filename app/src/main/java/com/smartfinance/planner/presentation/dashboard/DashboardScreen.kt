@@ -62,6 +62,7 @@ import com.smartfinance.planner.presentation.common.composables.SecondaryButton
 import com.smartfinance.planner.presentation.common.navigation.AppRoute
 import com.smartfinance.planner.presentation.common.navigation.requirementDetailRoute
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import com.smartfinance.planner.presentation.prep.PeopleListScreen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -103,7 +104,8 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                     AppRoute.Dashboard to Icons.Default.Home,
                     AppRoute.Requirements to Icons.Default.ShoppingCart,
                     AppRoute.History to Icons.Default.History,
-                    AppRoute.Settings to Icons.Default.Settings
+                    AppRoute.Settings to Icons.Default.Settings,
+                    AppRoute.MeetingPrep to Icons.Default.Edit
                 )
                 items.forEach { (route, icon) ->
                     val selected = navController.currentDestination?.route?.startsWith(route.toString().lowercase()) == true
@@ -187,6 +189,7 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PrimaryButton("🧮 Plan Purchases", onClick = { navController.navigate(AppRoute.PlannerInputs.toString()) })
+                    SecondaryButton("🙋 Meeting Prep", onClick = { navController.navigate(AppRoute.MeetingPrep.toString()) })
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -265,6 +268,7 @@ private fun footerLabel(route: AppRoute): String = when (route) {
     AppRoute.Requirements -> "Requirements"
     AppRoute.History -> "History"
     AppRoute.Settings -> "Settings"
+    AppRoute.MeetingPrep -> "People"
     else -> route.toString()
 }
 
