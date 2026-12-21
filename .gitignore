@@ -44,3 +44,5 @@ local.properties
 *.tmp
 *.bak
 ~*
+# Generated handoff notes (local only)
+HANDOFF.md
