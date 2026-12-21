@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -64,6 +65,9 @@ fun PersonTalkingPointsScreen(
     var newPoint by remember { mutableStateOf("") }
     var newPointCategory by remember { mutableStateOf("General") }
     var showDeletePerson by remember { mutableStateOf(false) }
+    var editingPoint by remember { mutableStateOf<com.smartfinance.planner.domain.prep.model.TalkingPoint?>(null) }
+    var editContent by remember { mutableStateOf("") }
+    var editCategory by remember { mutableStateOf("General") }
 
     // This screen has its own ViewModel instance; seed it with the person from the route.
     LaunchedEffect(personId) { viewModel.selectPerson(personId) }
@@ -192,6 +196,11 @@ fun PersonTalkingPointsScreen(
                         TalkingPointRow(
                             point = point,
                             onToggle = { viewModel.toggleDiscussed(point) },
+                            onEdit = {
+                                editingPoint = point
+                                editContent = point.content
+                                editCategory = point.category
+                            },
                             onDelete = { viewModel.deleteTalkingPoint(point.id) }
                         )
                     }
@@ -211,9 +220,45 @@ fun PersonTalkingPointsScreen(
                     navController.popBackStack()
                 }) { Text("Delete") }
             },
-            dismissButton = {
-                TextButton(onClick = { showDeletePerson = false }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { showDeletePerson = false }) { Text("Cancel") } }
+        )
+    }
+
+    editingPoint?.let { point ->
+        AlertDialog(
+            onDismissRequest = { editingPoint = null },
+            title = { Text("Edit talking point") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = editContent,
+                        onValueChange = { editContent = it },
+                        label = { Text("Content") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        PREP_CATEGORIES.filter { it != "All" }.forEach { cat ->
+                            FilterChip(
+                                selected = editCategory == cat,
+                                onClick = { editCategory = cat },
+                                label = { Text(cat, style = MaterialTheme.typography.labelSmall) }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.updateTalkingPoint(point.copy(content = editContent.trim(), category = editCategory))
+                    editingPoint = null
+                }, enabled = editContent.isNotBlank()) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { editingPoint = null }) { Text("Cancel") } }
         )
     }
 }
@@ -222,6 +267,7 @@ fun PersonTalkingPointsScreen(
 private fun TalkingPointRow(
     point: com.smartfinance.planner.domain.prep.model.TalkingPoint,
     onToggle: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     Row(
@@ -243,6 +289,9 @@ private fun TalkingPointRow(
             color = if (point.isDiscussed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
         )
         CategoryBadge(category = point.category, isDiscussed = point.isDiscussed)
+        IconButton(onClick = onEdit) {
+            Icon(Icons.Default.Edit, contentDescription = "Edit point")
+        }
         IconButton(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = "Delete point", tint = MaterialTheme.colorScheme.error)
         }

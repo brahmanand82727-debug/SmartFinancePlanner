@@ -73,6 +73,11 @@ class MeetingPrepViewModel @Inject constructor(
         viewModelScope.launch { repo.deletePerson(id) }
     }
 
+    fun updatePerson(person: Person) {
+        if (person.name.isBlank()) return
+        viewModelScope.launch { repo.updatePerson(person) }
+    }
+
     fun addTalkingPoint(personId: Long, content: String, category: String = "General") {
         if (content.isBlank()) return
         viewModelScope.launch { repo.addTalkingPoint(personId, content, category) }
@@ -80,6 +85,11 @@ class MeetingPrepViewModel @Inject constructor(
 
     fun toggleDiscussed(point: TalkingPoint) {
         viewModelScope.launch { repo.toggleDiscussed(point.id, !point.isDiscussed) }
+    }
+
+    fun updateTalkingPoint(point: TalkingPoint) {
+        if (point.content.isBlank()) return
+        viewModelScope.launch { repo.updateTalkingPoint(point) }
     }
 
     fun deleteTalkingPoint(id: Long) {

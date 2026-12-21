@@ -15,7 +15,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -53,6 +57,11 @@ fun PeopleListScreen(
     var showAdd by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     var newNote by remember { mutableStateOf("") }
+    // edit state: null = not editing; otherwise the person being edited
+    var editingPerson by remember { mutableStateOf<com.smartfinance.planner.domain.prep.model.Person?>(null) }
+    var editName by remember { mutableStateOf("") }
+    var editNote by remember { mutableStateOf("") }
+    var deleteTarget by remember { mutableStateOf<com.smartfinance.planner.domain.prep.model.Person?>(null) }
 
     Scaffold(
         topBar = {
@@ -111,7 +120,13 @@ fun PeopleListScreen(
                         PersonRow(
                             person = person,
                             pendingCount = pending,
-                            onClick = { viewModel.selectPerson(person.id); navController.navigate(personRoute(person.id)) }
+                            onClick = { viewModel.selectPerson(person.id); navController.navigate(personRoute(person.id)) },
+                            onEdit = {
+                                editingPerson = person
+                                editName = person.name
+                                editNote = person.note
+                            },
+                            onDelete = { deleteTarget = person }
                         )
                     }
                 }
@@ -132,10 +147,46 @@ fun PeopleListScreen(
             }
         )
     }
+
+    editingPerson?.let { person ->
+        AddPersonDialog(
+            title = "Edit person",
+            name = editName,
+            note = editNote,
+            onNameChange = { editName = it },
+            onNoteChange = { editNote = it },
+            onDismiss = { editingPerson = null },
+            onConfirm = {
+                viewModel.updatePerson(person.copy(name = editName, note = editNote))
+                editingPerson = null
+            }
+        )
+    }
+
+    deleteTarget?.let { person: com.smartfinance.planner.domain.prep.model.Person ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Delete ${person.name}?") },
+            text = { Text("This will also delete all their talking points. This can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deletePerson(person.id)
+                    deleteTarget = null
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } }
+        )
+    }
 }
 
 @Composable
-private fun PersonRow(person: com.smartfinance.planner.domain.prep.model.Person, pendingCount: Int, onClick: () -> Unit) {
+private fun PersonRow(
+    person: com.smartfinance.planner.domain.prep.model.Person,
+    pendingCount: Int,
+    onClick: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -171,12 +222,19 @@ private fun PersonRow(person: com.smartfinance.planner.domain.prep.model.Person,
             } else {
                 Spacer(modifier = Modifier.size(40.dp))
             }
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Default.Edit, contentDescription = "Edit person")
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete person", tint = MaterialTheme.colorScheme.error)
+            }
         }
     }
 }
 
 @Composable
 private fun AddPersonDialog(
+    title: String = "Add person",
     name: String,
     note: String,
     onNameChange: (String) -> Unit,
@@ -186,7 +244,7 @@ private fun AddPersonDialog(
 ) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add person") },
+        title = { Text(title) },
         text = {
             Column {
                 OutlinedTextField(

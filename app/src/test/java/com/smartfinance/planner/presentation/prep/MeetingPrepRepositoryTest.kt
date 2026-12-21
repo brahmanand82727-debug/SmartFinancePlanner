@@ -163,4 +163,66 @@ class MeetingPrepRepositoryTest {
         assertNotNull(point)
         assertEquals("General", point!!.category)
     }
+
+    @Test
+    fun `edit person updates name and note and bumps updatedAt`() = runBlocking {
+        val id = repo.addPerson("Ram", "old note")
+        val before = repo.observePeople().first().first { it.id == id }
+
+        repo.updatePerson(before.copy(name = "Ramesh", note = "new note"))
+
+        val after = repo.observePeople().first().first { it.id == id }
+        assertEquals("Ramesh", after.name)
+        assertEquals("new note", after.note)
+        assertTrue(after.updatedAt >= before.updatedAt)
+    }
+
+    @Test
+    fun `delete person removes them and their points`() = runBlocking {
+        val id = repo.addPerson("Ram", "")
+        repo.addTalkingPoint(id, "point A")
+        repo.addTalkingPoint(id, "point B")
+
+        assertNotNull(repo.observePeopleSearch("Ram").first().firstOrNull { it.id == id })
+
+        repo.deletePerson(id)
+
+        assertNull(repo.observePeopleSearch("Ram").first().firstOrNull { it.id == id })
+        assertNull(repo.observePersonWithPoints(id).first())
+    }
+
+    @Test
+    fun `edit talking point updates content and category`() = runBlocking {
+        val ramId = repo.addPerson("Ram")
+        val id = repo.addTalkingPoint(ramId, "old content", "General")
+
+        val before = repo.observePersonWithPointsFiltered(ramId, "All").first()?.talkingPoints?.first { it.id == id }
+        assertNotNull(before)
+        repo.updateTalkingPoint(before!!.copy(content = "new content", category = "Money"))
+
+        val after = repo.observePersonWithPointsFiltered(ramId, "All").first()?.talkingPoints?.first { it.id == id }
+        assertNotNull(after)
+        assertEquals("new content", after!!.content)
+        assertEquals("Money", after.category)
+        // Still present, not duplicated
+        assertEquals(1, repo.observePersonWithPointsFiltered(ramId, "All").first()?.talkingPoints?.size)
+    }
+
+    @Test
+    fun `delete talking point removes only that point`() = runBlocking {
+        val ramId = repo.addPerson("Ram")
+        val a = repo.addTalkingPoint(ramId, "point A", "Work")
+        val b = repo.addTalkingPoint(ramId, "point B", "Money")
+
+        repo.deleteTalkingPoint(a)
+
+        val remaining = repo.observePersonWithPointsFiltered(ramId, "All").first()?.talkingPoints
+        assertNotNull(remaining)
+        assertEquals(1, remaining!!.size)
+        assertEquals("point B", remaining.first().content)
+        // The deleted id is gone
+        assertNull(repo.observePersonWithPointsFiltered(ramId, "All").first()?.talkingPoints?.firstOrNull { it.id == a })
+        // b still present
+        assertNotNull(repo.observePersonWithPointsFiltered(ramId, "Money").first()?.talkingPoints?.firstOrNull { it.id == b })
+    }
 }
