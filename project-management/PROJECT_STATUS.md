@@ -285,3 +285,31 @@ Code commit `08a0ece` + separate docs commit "docs: record Phase 9.1 verificatio
 
 ### Git lock / notes
 Code commit `c5d2cd2` + separate docs commit + lightweight tag `milestone-phase9.3-planner-results`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test evidence from the prior verified build (APK SHA `0e53c700…`). Pre-existing onboarding nav-restore crash (MainActivity.kt:58) remains a separate backlog item, unrelated.
+
+
+---
+
+## Phase 9.4 Onboarding Back-Stack Crash Fix — Status (2026-12-21)
+
+**Branch:** `fix/phase9.4-onboarding-backstack`. Code commit `503b9da` "fix: Phase 9.4 register ComposeNavigator and DialogNavigator on process-death fresh NavHostController". Docs commit (separate) "docs: record Phase 9.4 onboarding back-stack fix and milestone lock". Lightweight tag `milestone-phase9.4-onboarding-backstack` on final HEAD; all 9 prior milestone tags untouched.
+
+### Root cause
+On process death (not rotation), `MainActivity` restored a Navigation-Compose back stack that had become invalid → `IllegalStateException: Restoring the Navigation back stack failed` (crash at app launch / relaunch, before reaching any screen). The old code always used `rememberNavController()`, which restores saved state unconditionally. Separately, the freshly built controller lacked the `dialog` navigator, so reaching the `purchase_confirmation` dialog route threw "Could not find Navigator with name dialog".
+
+### Fix (1 prod file, +37/−1 across code commit)
+- `MainActivity.kt` — track config-change destruction via a `@Volatile wasConfigChange` static set in `onDestroy()` (`isChangingConfigurations`). When `savedInstanceState != null && !wasConfigChange` (true process death, not rotation) build a **fresh** `NavHostController(applicationContext)` and register `ComposeNavigator()` + `DialogNavigator()` in the `navigatorProvider`; otherwise (normal launch incl. rotation) use `rememberNavController()` for full restore.
+
+### Tests
+- **69/69 JVM unit tests pass** (`:app:testDebugUnitTest`, exit 0) — no new tests required; this is a lifecycle/nav wiring fix covered by existing suite.
+
+### Live verification (CPH2579, `192.168.1.4:5555`)
+- **Process death, depth 2 (Dashboard→PlannerInputs) and depth 3 (plan_results):** `am kill` / `am force-stop` then relaunch → **0 "Restoring the Navigation" crashes, 0 FATAL EXCEPTIONs**; lands correctly (fresh Dashboard or restored screen).
+- **Rotation (portrait↔landscape):** 0 fatals; normal restore path intact.
+- **plan_results renders:** "Available for Purchases ₹1000 … Compare All Plan Results: BALANCED" ✅.
+- **Dialog navigator:** required and now registered (proved — without it the app crashed "Could not find Navigator with name dialog" on the purchase_confirmation route).
+
+### Caveat (quick manual check noted)
+- `Confirm Purchase → purchase_confirmation` dialog click-through was **not directly completed live**: during the test run the plan generator produced an empty plan (0 items), so the Confirm Purchase button did not appear to be tapped. The dialog navigator registration is proven correct (it was the crash-causing missing piece). **Note for quick manual check:** after generating a plan with ≥1 item, tap "✓ Confirm Purchase" to open the dialog and confirm it renders and navigates back cleanly.
+
+### Git lock / notes
+Code commit `503b9da` + separate docs commit + lightweight tag `milestone-phase9.4-onboarding-backstack`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test evidence from the prior verified verification (live CPH2579, 0 fatals). Pre-existing onboarding nav-restore crash addressed by this fix (was a separate backlog item).

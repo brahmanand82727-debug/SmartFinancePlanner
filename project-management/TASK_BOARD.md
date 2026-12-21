@@ -274,3 +274,25 @@ Code commit `08a0ece` + docs commit "docs: record Phase 9.1 verification and mil
 - Engine already correct; defect was UI wiring (results VM regenerated on full balance). No engine logic changed.
 - Final APK SHA-256 `0e53c700324e7e33465bc89d1cb9d10e928f28f91d549206b9457dc688c1782d`.
 - No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.
+
+---
+
+## Phase 9.4 Onboarding Back-Stack Crash Fix — Done (2026-12-21)
+
+**Branch:** `fix/phase9.4-onboarding-backstack`. Code commit `503b9da` "fix: Phase 9.4 register ComposeNavigator and DialogNavigator on process-death fresh NavHostController". Docs commit (separate) "docs: record Phase 9.4 onboarding back-stack fix and milestone lock". Lightweight tag `milestone-phase9.4-onboarding-backstack` on final HEAD; all 9 prior milestone tags untouched.
+
+### Task / status
+| Task | Status | Evidence |
+|------|--------|----------|
+| Fix process-death back-stack restore crash (`Restoring the Navigation back stack failed`) | ✅ Done | 503b9da — fresh controller on process death, `rememberNavController()` otherwise |
+| Register ComposeNavigator + DialogNavigator on fresh controller | ✅ Done | 503b9da — fixes "Could not find Navigator with name dialog" on purchase_confirmation |
+| 69/69 JVM unit tests pass | ✅ Done | :app:testDebugUnitTest exit 0 (no new tests) |
+| Live CPH2579 am force-stop / depth 2+3, rotation verification (0 fatals) | ✅ Done | 0 "Restoring the Navigation" crashes, 0 FATAL EXCEPTIONs; correct landing |
+| Caveat: Confirm Purchase -> purchase_confirmation dialog click-through not directly completed (empty plan generated) | ⚠️ Note | Noted for quick manual check with >=1 item |
+| Update docs (PROJECT_STATUS/CHANGE_LOG/TASK_BOARD/RISKS_AND_ISSUES) + tag | ✅ This commit | see git lock |
+
+### Notes
+- Root cause: restored back stack invalid on process death; plus missing `dialog` navigator. Fix distinguishes process death (fresh controller) from rotation (normal restore) via `@Volatile wasConfigChange` in `onDestroy()`.
+- Main file: `MainActivity.kt` (+37/−1).
+- Caveat: dialog click-through not directly completed live — empty plan produced during test run. Quick manual check: generate plan with >=1 item, tap "✓ Confirm Purchase".
+- No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.

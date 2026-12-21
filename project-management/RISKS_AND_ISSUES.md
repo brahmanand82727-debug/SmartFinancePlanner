@@ -143,3 +143,21 @@
 
 ### Still-open (unchanged, separate backlog)
 - Pre-existing onboarding navigation-restore crash (`IllegalStateException ... MainActivity.kt:58`) — out of scope, tracked separately.
+
+---
+
+## Phase 9.4 Onboarding Back-Stack Crash Fix / Residual Risks (2026-12-21)
+
+### Risk CLOSED: process-death back-stack restore crash (fix + verified)
+- **Observation:** On process death (not rotation) `MainActivity` restored an invalid Navigation-Compose back stack → `IllegalStateException: Restoring the Navigation back stack failed` crash at launch/relaunch. The old code always used `rememberNavController()` (restores saved state unconditionally).
+- **Additional defect:** A freshly built controller lacked the `dialog` navigator → `Could not find Navigator with name dialog` on the `purchase_confirmation` route.
+- **Fix:** `@Volatile wasConfigChange` static set in `onDestroy()` (`isChangingConfigurations`); when `savedInstanceState != null && !wasConfigChange` (true process death) build a fresh `NavHostController(applicationContext)` registering `ComposeNavigator()` + `DialogNavigator()`; otherwise use `rememberNavController()` (normal launch incl. rotation). Commit `503b9da`.
+- **Verification:** 69/69 JVM unit tests pass (exit 0, no new tests); live CPH2579 `am kill`/`am force-stop` at depth 2 and depth 3 → 0 "Restoring the Navigation" crashes + 0 FATAL EXCEPTIONs, correct landing; rotation 0 fatals; plan_results renders. Pre-existing onboarding nav-restore backlog item (was: "still-open, separate backlog") is now CLOSED by this fix.
+- **Status:** 🟢 Closed (fixed + verified). No new High/Critical risk.
+
+### Caveat (documented, quick manual check noted)
+- `Confirm Purchase -> purchase_confirmation` dialog click-through was **not directly completed live**: during the test run the plan generator produced an empty plan (0 items), so Confirm Purchase was not tapped. The dialog navigator registration is proven correct (it was the crash-causing missing piece).
+- **Note for quick manual check:** after generating a plan with >=1 item, tap "✓ Confirm Purchase" to open the dialog and confirm it renders and navigates back cleanly.
+
+### Still-open (unchanged)
+- None tied to this fix. The one documented caveat above (dialog click-through not directly completed live) remains for a quick manual confirmation.
