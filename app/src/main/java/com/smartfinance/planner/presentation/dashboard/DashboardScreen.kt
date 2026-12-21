@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -62,6 +63,7 @@ import com.smartfinance.planner.presentation.common.navigation.AppRoute
 import com.smartfinance.planner.presentation.common.navigation.requirementDetailRoute
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.text.style.TextOverflow
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,7 +94,11 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
             }
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                // Clear the system navigation bar / gesture inset so the bar
+                // and its labels never sit under the nav bar or gesture area.
+                modifier = Modifier.navigationBarsPadding()
+            ) {
                 val items = listOf(
                     AppRoute.Dashboard to Icons.Default.Home,
                     AppRoute.Requirements to Icons.Default.ShoppingCart,
@@ -102,8 +108,22 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                 items.forEach { (route, icon) ->
                     val selected = navController.currentDestination?.route?.startsWith(route.toString().lowercase()) == true
                     NavigationBarItem(
-                        icon = { Icon(icon, contentDescription = route.toString()) },
-                        label = { Text(route.toString(), fontSize = 10.sp) },
+                        icon = {
+                            Icon(
+                                icon,
+                                contentDescription = route.toString(),
+                                modifier = Modifier.size(24.dp)
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = footerLabel(route),
+                                fontSize = 11.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         selected = selected,
                         onClick = { navController.navigate(route.toString()) { popUpTo(navController.graph.findStartDestination().id) } }
                     )
@@ -111,9 +131,16 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+        // Content area: respect Scaffold's top/bottom insets AND the system
+        // navigation-bar inset so bottom actions never clip or crowd content.
+        Box(
+            modifier = Modifier
+                .padding(padding)
+                .navigationBarsPadding()
+                .fillMaxSize()
+        ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Balance Card
@@ -230,6 +257,15 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
             )
         }
     }
+}
+
+/** Short, consistent footer labels for the Dashboard NavigationBar. */
+private fun footerLabel(route: AppRoute): String = when (route) {
+    AppRoute.Dashboard -> "Dashboard"
+    AppRoute.Requirements -> "Requirements"
+    AppRoute.History -> "History"
+    AppRoute.Settings -> "Settings"
+    else -> route.toString()
 }
 
 @Composable
