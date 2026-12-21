@@ -12,9 +12,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -102,14 +106,11 @@ fun PlanResultsScreen(
         }
         is PlannerViewModel.UiState.Content -> {
             val planOutput = (viewModel.uiState as PlannerViewModel.UiState.Content).planOutput
-            var replanBudget by remember { mutableStateOf("") }
             renderPlanResults(
                 navController = navController,
                 planOutput = planOutput,
                 strategy = strategy,
-                viewModel = viewModel,
-                replanBudget = replanBudget,
-                onReplanBudgetChange = { replanBudget = it }
+                viewModel = viewModel
             )
         }
         is PlannerViewModel.UiState.Confirming -> {
@@ -130,10 +131,11 @@ fun renderPlanResults(
     navController: NavController,
     planOutput: PlanOutput,
     strategy: PlanStrategy,
-    viewModel: PlannerViewModel = hiltViewModel(),
-    replanBudget: String = "",
-    onReplanBudgetChange: (String) -> Unit = {}
+    viewModel: PlannerViewModel = hiltViewModel()
 ) {
+    var replanDialogOpen by remember { mutableStateOf(false) }
+    var replanBudget by remember { mutableStateOf("") }
+    var includeRemaining by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -146,9 +148,10 @@ fun renderPlanResults(
             )
         }
     ) { padding ->
-        // Single scrollable body: budget summary, compact re-plan controls, the
-        // Buy Now list, the explanation and the action buttons all scroll together
-        // so the Buy Now items are NOT trapped in a small nested scroll box.
+        // Single scrollable body: budget summary, the Buy Now list, the explanation
+        // and the action buttons all scroll together so the Buy Now items are NOT
+        // trapped in a small nested scroll box. Re-plan controls are now a single
+        // compact button (opens a dialog) so the Buy Now list gets full height.
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -197,55 +200,10 @@ fun renderPlanResults(
                 }
             }
 
-            // Compact Re-plan controls: one row with a budget field + Re-plan, and a
-            // second row with "Include remaining". Kept in a light card but collapsed
-            // to two short rows to free vertical space for the results list.
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = androidx.compose.material3.CardDefaults.cardColors(
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Re-plan (respects budget)", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            OutlinedTextField(
-                                value = replanBudget,
-                                onValueChange = onReplanBudgetChange,
-                                label = { Text("Budget ₹", fontSize = 12.sp) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f)
-                            )
-                            SecondaryButton(
-                                text = "Re-plan",
-                                onClick = {
-                                    val b = replanBudget.trim().toLongOrNull()?.let { it * 100 }
-                                    viewModel.setBudgetPaise(b)
-                                    viewModel.generatePlans(strategy, b)
-                                }
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            SecondaryButton(
-                                text = "Include remaining (full balance)",
-                                onClick = {
-                                    viewModel.setBudgetPaise(null)
-                                    viewModel.generatePlans(strategy, null)
-                                }
-                            )
-                        }
-                    }
-                }
-            }
+            // Re-plan: single compact button (opens a lightweight dialog with the budget
+            // input + "Include remaining" toggle + Apply). Kept out of the scrolling
+            // body as a trailing action so the Buy Now list gets maximum height.
+            // Handled in the action row at the bottom via a Re-plan button + AlertDialog.
 
             // Buy Now Items — scroll with the main screen (this LazyColumn is the
             // single scroll container), so items are NOT trapped in a nested box.
@@ -317,18 +275,71 @@ fun renderPlanResults(
 
             // Action Buttons
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SecondaryButton("📋 Compare All", onClick = {
-                        // TODO: Navigate to comparison view
-                    })
-                    PrimaryButton("✓ Confirm Purchase", onClick = {
-                        navController.navigate("purchase_confirmation?planType=${strategy.name}")
-                    })
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SecondaryButton("📋 Compare All", onClick = {
+                            // TODO: Navigate to comparison view
+                        })
+                        PrimaryButton("✓ Confirm Purchase", onClick = {
+                            navController.navigate("purchase_confirmation?planType=${strategy.name}")
+                        })
+                    }
+                    // Single compact Re-plan button (opens dialog with budget input +
+                    // "Include remaining" toggle + Apply), reusing the exact existing
+                    // setBudgetPaise / generatePlans logic.
+                    OutlinedButton(
+                        onClick = { replanDialogOpen = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("🔄 Re-plan (respects budget)")
+                    }
                 }
             }
         }
+    }
+
+    // Lightweight Re-plan dialog: budget input + "Include remaining" toggle + Apply.
+    if (replanDialogOpen) {
+        AlertDialog(
+            onDismissRequest = { replanDialogOpen = false },
+            title = { Text("Re-plan") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = replanBudget,
+                        onValueChange = { replanBudget = it },
+                        label = { Text("Budget ₹") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = includeRemaining,
+                            onCheckedChange = { includeRemaining = it }
+                        )
+                        Text("Include remaining (full balance)", fontSize = 13.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (includeRemaining) {
+                        viewModel.setBudgetPaise(null)
+                        viewModel.generatePlans(strategy, null)
+                    } else {
+                        val b = replanBudget.trim().toLongOrNull()?.let { it * 100 }
+                        viewModel.setBudgetPaise(b)
+                        viewModel.generatePlans(strategy, b)
+                    }
+                    replanDialogOpen = false
+                }) { Text("Apply") }
+            },
+            dismissButton = {
+                TextButton(onClick = { replanDialogOpen = false }) { Text("Cancel") }
+            }
+        )
     }
 }
