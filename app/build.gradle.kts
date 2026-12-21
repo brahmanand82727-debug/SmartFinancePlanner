@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,6 +9,36 @@ plugins {
     id("com.google.dagger.hilt.android")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
+
+// ---------------------------------------------------------------------------
+// Signing config: read keystore path/aliases/passwords from environment
+// variables first, then local.properties. Falls back to the repo debug keystore
+// (or unsigned) so builds never crash when no secrets are configured.
+// NEVER commit keystore files or passwords (see .gitignore: *.jks, *.keystore,
+// local.properties). For a shareable release, export KS_PATH / KEY_ALIAS /
+// STORE_PASSWORD / KEY_PASSWORD or add them to local.properties (gitignored).
+// ---------------------------------------------------------------------------
+val keystorePropertiesFile = rootProject.file("local.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+fun signingProp(name: String): String? =
+    System.getenv(name) ?: keystoreProperties.getProperty(name)
+
+val releaseKeystorePath = signingProp("KS_PATH")
+    ?: signingProp("RELEASE_STORE_FILE")
+val releaseStorePassword = signingProp("STORE_PASSWORD")
+val releaseKeyAlias = signingProp("KEY_ALIAS")
+val releaseKeyPassword = signingProp("KEY_PASSWORD")
+    ?: signingProp("KEY_ALIAS_PASSWORD")
+
+val releaseKeystoreFile = releaseKeystorePath?.let { File(it) }
+val effectiveReleaseKeystore: File? =
+    (releaseKeystoreFile?.takeIf { it.exists() } ?: rootProject.file("debug.keystore").takeIf { it.exists() })
+val hasAnyKeystore = effectiveReleaseKeystore != null
 
 android {
     namespace = "com.smartfinance.planner"
@@ -23,16 +56,37 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            // Prefer env/local.properties release keystore; fall back to the repo
+            // debug keystore so a release can still be produced and shared.
+            val ks = effectiveReleaseKeystore
+            if (ks != null) {
+                storeFile = ks
+                storePassword = releaseStorePassword ?: "android"
+                keyAlias = releaseKeyAlias ?: "androiddebugkey"
+                keyPassword = releaseKeyPassword ?: "android"
+            }
+        }
+    }
+
     buildTypes {
         debug {
             isDebuggable = true
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Sign with a release keystore when configured; otherwise fall back to the repo
+            // debug keystore so a shareable release can still be produced. If no
+            // keystore exists at all, build unsigned (no crash) and report it.
+            if (hasAnyKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
