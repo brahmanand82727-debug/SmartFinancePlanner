@@ -13,7 +13,11 @@ import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.DialogNavigator
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -44,6 +48,20 @@ class MainActivity : ComponentActivity() {
     private val prefsName = AppPrefs.PREFS_NAME
     private val firstLaunchKey = AppPrefs.KEY_FIRST_LAUNCH
 
+    // Set in onDestroy when this activity is destroyed due to a configuration change
+    // (rotation). A process death (e.g. `am kill` / LMK) kills the process, so this
+    // static resets to false and the recreated activity starts fresh instead of
+    // restoring a possibly-invalid back stack (which Navigation-Compose crashes on).
+    companion object {
+        @Volatile
+        private var wasConfigChange = false
+    }
+
+    override fun onDestroy() {
+        wasConfigChange = isChangingConfigurations
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -52,7 +70,25 @@ class MainActivity : ComponentActivity() {
             val isDarkTheme by remember { mutableStateOf(prefs.getBoolean(AppPrefs.KEY_DARK_THEME, false)) }
             SmartFinanceTheme(darkTheme = isDarkTheme) {
 
-                val navController = rememberNavController()
+                // After a process death (not a rotation) the restored back stack can be
+                // invalid and Navigation-Compose throws "Restoring the Navigation back
+                // stack failed". Detect that case and start on a fresh controller instead
+                // of restoring. Rotation (wasConfigChange) still restores normally.
+                val processDeathRestore = savedInstanceState != null && !wasConfigChange
+                val navController: NavHostController =
+                    if (processDeathRestore) {
+                        // Fresh controller (navigators registered, NOT restored from
+                        // saved state) - avoids the Navigation back-stack restore crash.
+                        remember {
+                            val c = NavHostController(applicationContext)
+                            val p = c.navigatorProvider
+                            p.addNavigator(ComposeNavigator())
+                            p.addNavigator(DialogNavigator())
+                            c
+                        }
+                    } else {
+                        rememberNavController() // normal (incl. rotation) restore
+                    }
                 val startDestination = if (isFirstLaunch) AppRoute.Onboarding.toString() else AppRoute.Dashboard.toString()
 
                 NavHost(navController, startDestination = startDestination) {
