@@ -177,3 +177,16 @@
 
 ### Still-open (unchanged)
 - None tied to this fix.
+
+---
+
+## Phase 9.6 Dashboard Footer Polish / Residual Risks (2026-12-21)
+
+### Risk CLOSED: Dashboard footer labels/crowding/clip above nav bar (fixed + verified)
+- **Observation:** footer labels were raw `route.toString()` at 10sp (e.g. "AppRoute.History") — verbose/poorly-aligned; content used uniform 16dp padding and no explicit system nav-bar/gesture inset on the content, risking crowding/clipping of bottom actions near the nav bar.
+- **Fix:** `DashboardScreen.kt` — footer labels via `footerLabel()` at 11sp (maxLines 1 + ellipsis, semi-bold when selected, 24dp icons); content `Box` padding -> `horizontal=16.dp, vertical=8.dp`; added `Modifier.navigationBarsPadding()` to the `NavigationBar` and content `Box` so the bar and content clear the system nav-bar/gesture inset. Commit `1994a96`.
+- **Verification:** 69/69 JVM unit tests pass (exit 0, no new tests); APK SHA-256 `adf1edb004da1b73b6edfb6adc0eaf66518aa0d1e33dc568a6165d556b544db5` (17,800,259 bytes) installed on CPH2579 (retained data OK — same signing key); footer renders cleanly (Dashboard/Requirements/History/Settings at y≈1460-1492, 11sp, no clipping); tab switching Dashboard->History->Settings->Requirements->Dashboard all correct; logcat `AndroidRuntime:E` 0 fatals (0 AndroidRuntime lines).
+- **Status:** 🟢 Closed (UI fixed + verified). No new High/Critical risk.
+
+### Still-open (unchanged)
+- None tied to this fix.

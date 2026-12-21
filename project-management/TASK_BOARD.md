@@ -319,3 +319,25 @@ Code commit `08a0ece` + docs commit "docs: record Phase 9.1 verification and mil
 - Removed nested Buy Now `LazyColumn`; whole body is a single `LazyColumn`. Compact Re-plan = 2 rows.
 - Caveat: live plan returned 0 selected items for ₹5003 requirement (plan-engine/edge case, not UI) — populated Buy Now multi-row scroll can be spot-checked in final walkthrough.
 - No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.
+
+---
+
+## Phase 9.6 Dashboard Footer Polish — Done (2026-12-21)
+
+**Branch:** `fix/phase9.6-dashboard-footer`. Code commit `1994a96` "fix: Phase 9.6 Dashboard footer labels, insets, and spacing". Docs commit (separate) "docs: record Phase 9.6 Dashboard footer polish and milestone lock". Lightweight tag `milestone-phase9.6-dashboard-footer` on final HEAD; all 11 prior milestone tags untouched.
+
+### Task / status
+| Task | Status | Evidence |
+|------|--------|----------|
+| Footer labels/spacing/touch targets (11sp `footerLabel()`, 24dp icons, semi-bold selected, maxLines 1 + ellipsis) | ✅ Done | 1994a96 — DashboardScreen.kt footer only |
+| `navigationBarsPadding()` on NavigationBar + content Box (nav-bar/gesture inset handling) | ✅ Done | 1994a96 |
+| Content Box padding -> horizontal=16.dp, vertical=8.dp (spacing/alignment) | ✅ Done | 1994a96 |
+| 69/69 JVM unit tests pass | ✅ Done | :app:testDebugUnitTest exit 0 (no new tests) |
+| Live CPH2579: footer renders cleanly + tab switching Dashboard->History->Settings->Requirements->Dashboard all correct, 0 fatals | ✅ Done | logcat AndroidRuntime:E 0 (0 AndroidRuntime lines) |
+| APK SHA-256 adf1edb004… (17,800,259 bytes) | ✅ Done | installed on CPH2579 (retained data OK — same signing key) |
+| Update docs (PROJECT_STATUS/CHANGE_LOG/TASK_BOARD/RISKS_AND_ISSUES) + tag | ✅ This commit | see git lock |
+
+### Notes
+- UI-only on `DashboardScreen.kt` (+41/−5); no changes to KnapsackEngine, MainActivity, PlanResultsScreen.kt, or ViewModel math.
+- Footer changes: spacing (16/8 padding), labels/touch targets (11sp footerLabel + 24dp icons), insets (navigationBarsPadding on bar + content).
+- No Gradle build / ADB run during this commit step (per instructions). Clean status after commit.

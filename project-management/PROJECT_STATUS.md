@@ -343,3 +343,30 @@ UI-only polish on `PlanResultsScreen.kt`. No changes to KnapsackEngine, budget n
 
 ### Git lock / notes
 Code commit `0fd718f` + separate docs commit + lightweight tag `milestone-phase9.5-plan-results-ui`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test/live evidence from the prior verified build (APK SHA `03dcf92b…`).
+
+
+---
+
+## Phase 9.6 Dashboard Footer Polish — Status (2026-12-21)
+
+**Branch:** `fix/phase9.6-dashboard-footer`. Code commit `1994a96` "fix: Phase 9.6 Dashboard footer labels, insets, and spacing". Docs commit (separate) "docs: record Phase 9.6 Dashboard footer polish and milestone lock". Lightweight tag `milestone-phase9.6-dashboard-footer` on final HEAD; all 11 prior milestone tags untouched.
+
+### Scope
+UI-only polish on `DashboardScreen.kt` (footer/bottom-bar). No changes to KnapsackEngine, MainActivity, PlanResultsScreen.kt, or ViewModel math.
+
+### UI changes (footer/bottom-bar only)
+1. **Spacing & alignment** — content `Box` now uses `padding(horizontal=16.dp, vertical=8.dp)` (was uniform 16) so top/bottom breathing room is consistent with the nav bar; content no longer crowds the footer.
+2. **Touch targets & labels** — `NavigationBarItem` labels now use clean 11sp text (was raw `route.toString()` = 10sp, e.g. "AppRoute.History") with `maxLines=1` + ellipsis, semi-bold when selected, and icons sized to 24dp. Added a `footerLabel()` helper for consistent short labels.
+3. **Bottom-inset / nav-bar handling** — added `Modifier.navigationBarsPadding()` to both the `NavigationBar` and the content `Box` so the bar and content always clear the system nav-bar/gesture inset (prevents labels/actions sitting under the nav bar or being clipped).
+
+### Tests
+- **69/69 JVM unit tests pass** (`:app:testDebugUnitTest`, exit 0) — no new tests required; UI-only change.
+
+### Live verification (CPH2579, `192.168.1.4:5555`)
+- Built APK SHA-256 `adf1edb004da1b73b6edfb6adc0eaf66518aa0d1e33dc568a6165d556b544db5` (17,800,259 bytes), installed (retained data OK — same signing key).
+- Dashboard footer renders cleanly: Dashboard (24-143) / Requirements (194-342) / History (414-490) / Settings (592-679) at y≈1460-1492, 11sp labels, no clipping.
+- **Tab switching verified:** Dashboard → History → Settings → Requirements → Dashboard, all four tabs load their correct top title.
+- **logcat `-d -s AndroidRuntime:E`: 0 fatals** (0 AndroidRuntime lines total).
+
+### Git lock / notes
+Code commit `1994a96` + separate docs commit + lightweight tag `milestone-phase9.6-dashboard-footer`. Clean status after commit. No Gradle build / ADB run during this commit step (per instructions) — test/live evidence from the prior verified build (APK SHA `adf1edb0…`).
