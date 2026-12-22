@@ -1,6 +1,7 @@
 package com.smartfinance.planner.di.modules
 
 import com.smartfinance.planner.data.local.dao.BalanceDao
+import com.smartfinance.planner.data.local.dao.KhatabookDao
 import com.smartfinance.planner.data.local.dao.PlanResultDao
 import com.smartfinance.planner.data.local.dao.RequirementDao
 import com.smartfinance.planner.data.local.dao.TransactionDao
@@ -12,6 +13,8 @@ import com.smartfinance.planner.domain.backup.BackupRepository
 import com.smartfinance.planner.domain.common.repository.BalanceRepository
 import com.smartfinance.planner.domain.common.repository.PlanResultRepository
 import com.smartfinance.planner.domain.common.repository.RequirementRepository
+import com.smartfinance.planner.domain.khatabook.repository.KhatabookRepository
+import com.smartfinance.planner.data.repository.KhatabookRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -34,6 +37,12 @@ object RepositoryModule {
     fun provideRequirementRepository(
         dao: RequirementDao
     ): RequirementRepository = RequirementRepositoryImpl(dao)
+
+    @Provides
+    @Singleton
+    fun provideKhatabookRepository(
+        dao: KhatabookDao
+    ): KhatabookRepository = KhatabookRepositoryImpl(dao)
 
     @Provides
     @Singleton

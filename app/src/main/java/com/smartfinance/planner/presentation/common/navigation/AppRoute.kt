@@ -19,6 +19,16 @@ import kotlinx.serialization.Serializable
     @Serializable object History : AppRoute
     @Serializable object Settings : AppRoute
     @Serializable object MeetingPrep : AppRoute
+    @Serializable object Khatabook : AppRoute
+    @Serializable data class KhatabookPartyDetail(
+        val partyId: Long,
+        val isEdit: Boolean = false
+    ) : AppRoute
+    @Serializable data class KhatabookEntry(
+        val partyId: Long,
+        val entryId: Long? = null,
+        val isEdit: Boolean = false
+    ) : AppRoute
     @Serializable object Onboarding : AppRoute
 }
 
@@ -29,3 +39,13 @@ import kotlinx.serialization.Serializable
  */
 fun requirementDetailRoute(requirementId: Long, isEdit: Boolean): String =
     "requirement_detail/$requirementId/$isEdit"
+
+/** Exact strings registered in MainActivity.kt for the khatabook routes. */
+fun khatabookPartyDetailRoute(partyId: Long, isEdit: Boolean): String =
+    "khatabook_party/$partyId/$isEdit"
+
+fun khatabookEntryRoute(partyId: Long, entryId: Long?, isEdit: Boolean): String =
+    if (entryId == null) "khatabook_entry/$partyId/-1/$isEdit"
+    else "khatabook_entry/$partyId/$entryId/$isEdit"
+
+fun khatabookLedgerRoute(partyId: Long): String = "khatabook_ledger/$partyId"

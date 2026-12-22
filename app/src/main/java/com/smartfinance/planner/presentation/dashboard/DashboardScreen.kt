@@ -62,6 +62,8 @@ import com.smartfinance.planner.presentation.common.composables.SecondaryButton
 import com.smartfinance.planner.presentation.common.navigation.AppRoute
 import com.smartfinance.planner.presentation.common.navigation.requirementDetailRoute
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
+import com.smartfinance.planner.presentation.khatabook.KhatabookDashboardCard
+import com.smartfinance.planner.presentation.khatabook.KhatabookViewModel
 import com.smartfinance.planner.presentation.prep.PeopleListScreen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +78,9 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
 
     var showAddMoney by remember { mutableStateOf(false) }
     var addMoneyText by remember { mutableStateOf("") }
+
+    val khatabookVm: KhatabookViewModel = hiltViewModel()
+    val kSummary by khatabookVm.summary.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -197,7 +202,16 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                         SecondaryButton("+ Add Money", onClick = { addMoneyText = ""; showAddMoney = true })
                         SecondaryButton("− Add Expense", onClick = { /* TODO: expense flow not in scope */ })
                     }
+                    SecondaryButton("📒 Khatabook / Ledger", onClick = { navController.navigate(AppRoute.Khatabook.toString()) })
                 }
+
+                // Khatabook dashboard summary card (receivable / payable / net).
+                KhatabookDashboardCard(
+                    totalReceivable = kSummary.totalReceivable,
+                    totalPayable = kSummary.totalPayable,
+                    netBalance = kSummary.netBalance,
+                    onClick = { navController.navigate(AppRoute.Khatabook.toString()) }
+                )
 
                 // Top Requirements
                 if (viewModel.topRequirements.isNotEmpty()) {

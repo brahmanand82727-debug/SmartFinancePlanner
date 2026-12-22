@@ -23,6 +23,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.smartfinance.planner.di.AppPrefs
 import com.smartfinance.planner.presentation.common.navigation.AppRoute
+import com.smartfinance.planner.presentation.khatabook.PartyLedgerScreen
+import com.smartfinance.planner.presentation.khatabook.PartyListScreen
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 import com.smartfinance.planner.presentation.dashboard.DashboardScreen
 import com.smartfinance.planner.presentation.dashboard.DashboardViewModel
@@ -144,6 +146,16 @@ class MainActivity : ComponentActivity() {
                     ) { backStackEntry ->
                         val personId = backStackEntry.arguments?.getLong("personId") ?: 0L
                         PersonTalkingPointsScreen(personId, navController, hiltViewModel())
+                    }
+                    composable(AppRoute.Khatabook.toString()) {
+                        PartyListScreen(navController, hiltViewModel())
+                    }
+                    composable(
+                        route = "khatabook_ledger/{partyId}",
+                        arguments = listOf(androidx.navigation.navArgument("partyId") { type = NavType.LongType })
+                    ) { backStackEntry ->
+                        val partyId = backStackEntry.arguments?.getLong("partyId") ?: 0L
+                        PartyLedgerScreen(partyId = partyId, navController = navController, viewModel = hiltViewModel())
                     }
                     composable(AppRoute.Onboarding.toString()) {
                         OnboardingScreen(navController, hiltViewModel())

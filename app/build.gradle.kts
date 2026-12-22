@@ -56,6 +56,10 @@ android {
                 isIncludeAndroidResources = true
             }
         }
+        // Room's MigrationTestHelper loads schema JSON from the test APK's assets;
+        // make sure src/test/assets is on the unit-test resource path so Robolectric
+        // can resolve it (previously FileNotFoundException at runtime).
+        sourceSets.getByName("test").resources.srcDir("$projectDir/src/test/assets")
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -171,6 +175,8 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.4")
     testImplementation("org.robolectric:robolectric:4.11.1")
     testImplementation("androidx.room:room-testing:2.6.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.sqlite:sqlite-framework:2.4.0")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")

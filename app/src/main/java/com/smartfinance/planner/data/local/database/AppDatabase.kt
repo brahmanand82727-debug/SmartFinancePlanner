@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.smartfinance.planner.data.local.converters.Converters
+import com.smartfinance.planner.data.local.dao.KhatabookDao
 import com.smartfinance.planner.data.local.dao.*
 import com.smartfinance.planner.data.local.entity.*
 
@@ -16,9 +17,11 @@ import com.smartfinance.planner.data.local.entity.*
         RequirementEntity::class,
         PlanResultEntity::class,
         PersonEntity::class,
-        TalkingPointEntity::class
+        TalkingPointEntity::class,
+        PartyEntity::class,
+        LedgerEntryEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -29,6 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun planResultDao(): PlanResultDao
     abstract fun personDao(): PersonDao
     abstract fun talkingPointDao(): TalkingPointDao
+    abstract fun khatabookDao(): KhatabookDao
 
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null

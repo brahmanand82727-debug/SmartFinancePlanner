@@ -58,6 +58,10 @@ object DatabaseModule {
 
     @Provides
     @Singleton
+    fun provideKhatabookDao(db: AppDatabase): KhatabookDao = db.khatabookDao()
+
+    @Provides
+    @Singleton
     fun provideTalkingPointDao(db: AppDatabase): TalkingPointDao = db.talkingPointDao()
 
     @Provides

@@ -3,6 +3,7 @@ package com.smartfinance.planner.data.local.converters
 import androidx.room.TypeConverter
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.smartfinance.planner.data.local.entity.LedgerEntryType
 import com.smartfinance.planner.data.local.entity.TransactionType
 import com.smartfinance.planner.domain.planner.model.SelectedItemQty
 import com.smartfinance.planner.domain.requirements.model.NeedWant
@@ -20,6 +21,12 @@ class Converters {
 
     @TypeConverter
     fun toTransactionType(name: String): TransactionType = TransactionType.valueOf(name)
+
+    @TypeConverter
+    fun fromLedgerEntryType(type: LedgerEntryType): String = type.name
+
+    @TypeConverter
+    fun toLedgerEntryType(name: String): LedgerEntryType = LedgerEntryType.valueOf(name)
 
     @TypeConverter
     fun fromPriority(p: Priority): String = p.name

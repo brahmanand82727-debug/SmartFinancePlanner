@@ -42,5 +42,42 @@ object DatabaseMigrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /**
+     * 3 -> 4: additive Khatabook/Ledger tables only. No ALTER/DROP on existing
+     * finance, expense or Meeting Prep tables, so all existing data is preserved.
+     */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `parties` (
+                    `id` INTEGER NOT NULL,
+                    `name` TEXT NOT NULL,
+                    `phoneOrNote` TEXT NOT NULL DEFAULT '',
+                    `createdAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `ledger_entries` (
+                    `id` INTEGER NOT NULL,
+                    `partyId` INTEGER NOT NULL,
+                    `amount` INTEGER NOT NULL,
+                    `entryType` TEXT NOT NULL,
+                    `note` TEXT NOT NULL DEFAULT '',
+                    `timestamp` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`),
+                    FOREIGN KEY(`partyId`) REFERENCES `parties`(`id`) ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_ledger_entries_partyId` ON `ledger_entries` (`partyId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_ledger_entries_timestamp` ON `ledger_entries` (`timestamp`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_parties_name` ON `parties` (`name`)")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 }

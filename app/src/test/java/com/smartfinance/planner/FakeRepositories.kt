@@ -2,6 +2,11 @@ package com.smartfinance.planner
 
 import com.smartfinance.planner.core.Result
 import com.smartfinance.planner.domain.balance.model.Balance
+import com.smartfinance.planner.domain.khatabook.model.EntryType
+import com.smartfinance.planner.domain.khatabook.model.LedgerEntry
+import com.smartfinance.planner.domain.khatabook.model.Party
+import com.smartfinance.planner.domain.khatabook.model.PartyWithBalance
+import com.smartfinance.planner.domain.khatabook.repository.KhatabookRepository
 import com.smartfinance.planner.domain.balance.model.BalanceMode
 import com.smartfinance.planner.domain.common.TransactionRunner
 import com.smartfinance.planner.domain.common.repository.BalanceRepository
