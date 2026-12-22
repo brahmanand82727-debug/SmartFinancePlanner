@@ -137,7 +137,7 @@ def main() -> int:
     print("== gemini_loop review ==")
     print(f"queue bytes: {len(queue)} | status bytes: {len(status)} | handoff bytes: {len(handoff)}")
     print(f"branch: {os.popen('git branch --show-current').read().strip() or 'unknown'}")
-    print(f"tags: {os.popen('git tag -l | wc -l').read().strip()} (must be 15)")
+    print(f"tags: {os.popen('git tag -l | wc -l').read().strip()} (must be 14)")
 
     api_key = os.environ.get("GEMINI_API_KEY")
     do_live = (not args.dry_run) and bool(api_key)
