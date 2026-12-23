@@ -51,3 +51,7 @@ HANDOFF.md
 # python
 __pycache__/
 *.pyc
+
+# Allow Android manifests (broad *.xml rule was ignoring them)
+!app/src/main/AndroidManifest.xml
+!app/**/AndroidManifest.xml
