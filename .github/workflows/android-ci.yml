@@ -2,12 +2,18 @@ name: Android CI / Releases
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -23,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Gradle
+      - name: Set up Gradle (with dependency + build cache)
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run unit tests
@@ -49,12 +55,16 @@ jobs:
             apk-sha256.txt
           if-no-files-found: error
 
-      - name: Create draft release (on tag push)
+      - name: Create draft release (on tag push v*)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          SHA=$(cat apk-sha256.txt | awk '{print $1}')
-          gh release create "$TAG"             app/build/outputs/apk/debug/app-debug.apk apk-sha256.txt             --draft             --title "SmartFinancePlanner $TAG"             --notes "Debug APK for $TAG
+          SHA=$(awk '{print $1}' apk-sha256.txt)
+          gh release create "$TAG" \
+            app/build/outputs/apk/debug/app-debug.apk apk-sha256.txt \
+            --draft \
+            --title "SmartFinancePlanner $TAG" \
+            --notes "Debug APK for $TAG
           SHA-256: $SHA"
