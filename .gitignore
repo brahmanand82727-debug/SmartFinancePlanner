@@ -34,20 +34,3 @@ local.properties
 # Kotlin
 *.class
 
-# Reports
-*.html
-*.xml
-!lint-results.xml
-
-# Misc
-*.log
-*.tmp
-*.bak
-~*
-# Generated handoff notes (local only)
-HANDOFF.md
->>> printf \n# python\n__pycache__/\n*.pyc\n
-
-# python
-__pycache__/
-*.pyc
