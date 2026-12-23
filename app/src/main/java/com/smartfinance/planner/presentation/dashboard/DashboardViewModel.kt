@@ -10,10 +10,19 @@ import com.smartfinance.planner.domain.balance.model.BalanceMode
 import com.smartfinance.planner.domain.common.repository.BalanceRepository
 import com.smartfinance.planner.domain.common.repository.RequirementRepository
 import com.smartfinance.planner.domain.common.repository.Transaction
+import com.smartfinance.planner.domain.expense.model.ExpenseAggregator
+import com.smartfinance.planner.domain.expense.model.ExpenseEntry
+import com.smartfinance.planner.domain.expense.model.ExpensePeriod
+import com.smartfinance.planner.presentation.expense.ExpenseSummary
+import com.smartfinance.planner.domain.expense.repository.ExpenseRepository
 import com.smartfinance.planner.domain.requirements.model.Requirement
 import com.smartfinance.planner.domain.requirements.model.RequirementStatus
 import com.smartfinance.planner.data.local.entity.TransactionType
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +30,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val balanceRepo: BalanceRepository,
-    private val requirementRepo: RequirementRepository
+    private val requirementRepo: RequirementRepository,
+    private val expenseRepo: ExpenseRepository
 ) : ViewModel() {
 
     var balance by mutableStateOf<Balance?>(null)
@@ -29,6 +39,21 @@ class DashboardViewModel @Inject constructor(
 
     var topRequirements by mutableStateOf<List<Requirement>>(emptyList())
         private set
+
+    /** Live weekly/monthly/yearly spend totals for the Dashboard summary card. */
+    val expenseSummary: StateFlow<ExpenseSummary> = expenseRepo.observeEntries()
+        .map { entries ->
+            val now = System.currentTimeMillis()
+            val week = ExpenseAggregator.periodBounds(ExpensePeriod.WEEK, now)
+            val month = ExpenseAggregator.periodBounds(ExpensePeriod.MONTH, now)
+            val year = ExpenseAggregator.periodBounds(ExpensePeriod.YEAR, now)
+            ExpenseSummary(
+                weekly = ExpenseAggregator.summarize(entries, week.first, week.second, "This Week"),
+                monthly = ExpenseAggregator.summarize(entries, month.first, month.second, "This Month"),
+                yearly = ExpenseAggregator.summarize(entries, year.first, year.second, "This Year")
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ExpenseSummary.empty())
 
     init {
         // Two INDEPENDENT collectors so neither blocks the other:

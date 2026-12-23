@@ -82,6 +82,8 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
     val khatabookVm: KhatabookViewModel = hiltViewModel()
     val kSummary by khatabookVm.summary.collectAsStateWithLifecycle()
 
+    val expenseSummary by viewModel.expenseSummary.collectAsStateWithLifecycle()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -200,7 +202,7 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         SecondaryButton("+ Add Money", onClick = { addMoneyText = ""; showAddMoney = true })
-                        SecondaryButton("− Add Expense", onClick = { navController.navigate(AppRoute.Expenses.toString()) })
+                        PrimaryButton("− Add Expense", onClick = { navController.navigate(AppRoute.Expenses.toString()) })
                     }
                     SecondaryButton("📒 Khatabook / Ledger", onClick = { navController.navigate(AppRoute.Khatabook.toString()) })
                 }
@@ -211,6 +213,13 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                     totalPayable = kSummary.totalPayable,
                     netBalance = kSummary.netBalance,
                     onClick = { navController.navigate(AppRoute.Khatabook.toString()) }
+                )
+
+                // Expenses dashboard summary card (weekly/monthly/yearly totals).
+                ExpensesSummaryCard(
+                    summary = expenseSummary,
+                    onViewAll = { navController.navigate(AppRoute.Expenses.toString()) },
+                    onAddExpense = { navController.navigate(AppRoute.Expenses.toString()) }
                 )
 
                 // Top Requirements
