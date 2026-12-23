@@ -21,3 +21,7 @@ PLUGIN: fish-audio v1.18.2 DISABLED at user request (open-source/free only;
 NEXT: STOP before merging to master; human approval required.
 
 LAST_UPDATED: 2026-12-23 (IST)
+## feature/in-app-updater (2026-12-23)
+- In-app updater added: check/update (Settings + Dashboard banner), GitHub Releases API + version.json manifest, SHA-256 verify before install, FileProvider installer.
+- Build: :app:testDebugUnitTest :app:assembleDebug SUCCESS; 124 tests / 0 failures; APK SHA-256 a8842bbe2c6907fce34c5e1b3e452c290ba1e922428ad7ab0e59cfb8b5f48279
+- Installed on 192.168.1.15:5555, 0 AndroidRuntime fatals.
