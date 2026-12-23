@@ -1,19 +1,23 @@
 STATUS: FEATURE_BRANCH_COMPLETE
 BRANCH: feature/expense-tracker
 BASE_COMMIT: 516d774
-FEATURE_COMMIT: 7a62937
+FEATURE_COMMIT: fd31737
+PREVIOUS_COMMIT: 61b6bd9
 WORKTREE_CLEAN: yes
 TAGS_INTACT: 14 (untouched)
 MERGES_TO_MASTER: none
 TAG_MUTATIONS: none
 EXTERNAL_API_CALLS: none (gemini_loop --dry-run)
 
-CURRENT_ITEM: Expense Management (feature/expense-tracker) - DONE locally
+CURRENT_ITEM: Expense Dashboard summary card (fd31737) - DONE and installed
 VERIFIED: :app:testDebugUnitTest 107/107 pass (incl. 8 aggregator, 6 VM, 2 migration);
-  :app:assembleDebug BUILD SUCCESSFUL; schema v5.json exported
-  (expense_entries present in v5, absent in v4).
-DEVICE: CPH2579 (192.168.1.4:5555) NOT CONNECTED (no route to host) - install/filter
-  runtime check SKIPPED; validation is unit-test based.
+  :app:assembleDebug BUILD SUCCESSFUL (exact cmd with -Xmx3072m, --no-daemon);
+  schema v5.json exported (expense_entries in v5, absent in v4).
+DEVICE: 192.168.1.15:5555 - installed new APK, launched (PID alive), 0
+  AndroidRuntime/FATAL fatals. CPH2579 (192.168.1.4:5555) NOT CONNECTED
+  (no route to host).
+PLUGIN: fish-audio v1.18.2 DISABLED at user request (open-source/free only;
+  FISH_API_KEY unset; auto-voice off).
 NEXT: STOP before merging to master; human approval required.
 
 LAST_UPDATED: 2026-12-23 (IST)
