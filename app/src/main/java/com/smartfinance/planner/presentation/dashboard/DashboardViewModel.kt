@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import com.smartfinance.planner.domain.balance.model.Balance
 import com.smartfinance.planner.domain.balance.model.BalanceMode
 import com.smartfinance.planner.domain.common.repository.BalanceRepository
@@ -15,6 +16,8 @@ import com.smartfinance.planner.domain.expense.model.ExpenseEntry
 import com.smartfinance.planner.domain.expense.model.ExpensePeriod
 import com.smartfinance.planner.presentation.expense.ExpenseSummary
 import com.smartfinance.planner.domain.expense.repository.ExpenseRepository
+import com.smartfinance.planner.data.updater.UpdateCheckResult
+import com.smartfinance.planner.data.updater.UpdateChecker
 import com.smartfinance.planner.domain.requirements.model.Requirement
 import com.smartfinance.planner.domain.requirements.model.RequirementStatus
 import com.smartfinance.planner.data.local.entity.TransactionType
@@ -31,14 +34,50 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val balanceRepo: BalanceRepository,
     private val requirementRepo: RequirementRepository,
-    private val expenseRepo: ExpenseRepository
+    private val expenseRepo: ExpenseRepository,
+    private val updateChecker: UpdateChecker
 ) : ViewModel() {
 
     var balance by mutableStateOf<Balance?>(null)
         private set
 
     var topRequirements by mutableStateOf<List<Requirement>>(emptyList())
+
+    // In-app update banner state.
+    var updateMessage by mutableStateOf<String?>(null)
         private set
+    var updateAvailableVersion by mutableStateOf<String?>(null)
+        private set
+    var isCheckingUpdate by mutableStateOf(false)
+        private set
+
+    fun checkForUpdates() {
+        if (isCheckingUpdate) return
+        isCheckingUpdate = true
+        updateMessage = null
+        updateAvailableVersion = null
+        viewModelScope.launch {
+            try {
+                when (val result = updateChecker.check()) {
+                    is UpdateCheckResult.UpToDate ->
+                        updateMessage = "You're up to date (${result.currentVersionName})"
+                    is UpdateCheckResult.UpdateAvailable -> {
+                        updateAvailableVersion = result.release.versionName
+                        updateMessage = "New version ${result.release.versionName} available"
+                    }
+                    is UpdateCheckResult.Failed ->
+                        updateMessage = "Update check failed: ${result.reason}"
+                }
+            } finally {
+                isCheckingUpdate = false
+            }
+        }
+    }
+
+    fun dismissUpdateBanner() {
+        updateMessage = null
+        updateAvailableVersion = null
+    }
 
     /** Live weekly/monthly/yearly spend totals for the Dashboard summary card. */
     val expenseSummary: StateFlow<ExpenseSummary> = expenseRepo.observeEntries()

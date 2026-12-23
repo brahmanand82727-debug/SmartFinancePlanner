@@ -48,6 +48,10 @@ import kotlin.OptIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarDuration
@@ -242,6 +246,47 @@ fun SettingsScreen(
                     value = "None",
                     valueColor = androidx.compose.material3.MaterialTheme.colorScheme.secondary
                 ) {}
+            }
+
+            // Updates Section
+            SettingsSection("Updates") {
+                if (viewModel.isCheckingUpdate) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(text = "Checking for updates…", fontSize = 14.sp)
+                    }
+                } else {
+                    SettingsActionRow("Check for Updates", icon = Icons.Filled.Refresh) {
+                        viewModel.checkForUpdates()
+                    }
+                }
+                viewModel.updateMessage?.let { msg ->
+                    Text(
+                        text = msg,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        color = if (viewModel.updateAvailableVersion != null)
+                            androidx.compose.material3.MaterialTheme.colorScheme.primary
+                        else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (viewModel.updateAvailableVersion != null) {
+                    SettingsActionRow("Download & Install Update", icon = Icons.Filled.FileDownload) {
+                        viewModel.downloadAndInstallUpdate()
+                    }
+                }
+                if (viewModel.isInstallingUpdate) {
+                    Text(
+                        text = "Downloading & verifying…",
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.secondary
+                    )
+                }
             }
 
             // About Section

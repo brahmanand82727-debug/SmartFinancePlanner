@@ -50,6 +50,11 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
+        // Optional in-app update manifest URL (version.json with versionCode/
+        // versionName/apkUrl/sha256/notes). Leave empty to use the GitHub
+        // Releases API fallback (note: the API does not expose the APK sha256,
+        // so a manifest is required for verified auto-install).
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testOptions {
             unitTests {

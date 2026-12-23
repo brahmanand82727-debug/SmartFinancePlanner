@@ -152,6 +152,34 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // In-app update banner
+                val updMsg = viewModel.updateMessage
+                if (updMsg != null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = androidx.compose.material3.CardDefaults.cardColors(
+                            containerColor = if (viewModel.updateAvailableVersion != null)
+                                androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                            else androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = updMsg,
+                                modifier = Modifier.weight(1f),
+                                fontSize = 13.sp
+                            )
+                            TextButton(onClick = {
+                                if (viewModel.updateAvailableVersion != null) viewModel.checkForUpdates()
+                                else viewModel.checkForUpdates()
+                            }) { Text(if (viewModel.updateAvailableVersion != null) "Update" else "Check") }
+                            TextButton(onClick = { viewModel.dismissUpdateBanner() }) { Text("Dismiss") }
+                        }
+                    }
+                }
                 // Balance Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
