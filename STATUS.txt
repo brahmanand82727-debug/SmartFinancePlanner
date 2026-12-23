@@ -1,16 +1,19 @@
 STATUS: FEATURE_BRANCH_COMPLETE
-BRANCH: feature/khatabook-ledger
-BASE_COMMIT: ea1424c
-FEATURE_COMMIT: db849d9
-WORKTREE_CLEAN: no (STATUS.txt/HANDOFF.md loop outputs modified)
+BRANCH: feature/expense-tracker
+BASE_COMMIT: 516d774
+FEATURE_COMMIT: 7a62937
+WORKTREE_CLEAN: yes
 TAGS_INTACT: 14 (untouched)
 MERGES_TO_MASTER: none
 TAG_MUTATIONS: none
-EXTERNAL_API_CALLS: none
+EXTERNAL_API_CALLS: none (gemini_loop --dry-run)
 
-CURRENT_ITEM: Khatabook / Ledger Management (feature/khatabook-ledger) - DONE locally
-VERIFIED: :app:testDebugUnitTest 91/91 pass; :app:assembleDebug BUILD SUCCESSFUL
-  (app-debug.apk installed on CPH2579 192.168.1.4:5555, app process alive, 0 fatals)
+CURRENT_ITEM: Expense Management (feature/expense-tracker) - DONE locally
+VERIFIED: :app:testDebugUnitTest 107/107 pass (incl. 8 aggregator, 6 VM, 2 migration);
+  :app:assembleDebug BUILD SUCCESSFUL; schema v5.json exported
+  (expense_entries present in v5, absent in v4).
+DEVICE: CPH2579 (192.168.1.4:5555) NOT CONNECTED (no route to host) - install/filter
+  runtime check SKIPPED; validation is unit-test based.
 NEXT: STOP before merging to master; human approval required.
 
 LAST_UPDATED: 2026-12-23 (IST)
