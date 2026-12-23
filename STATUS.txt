@@ -1,17 +1,16 @@
-STATUS: SKELETON_COMMITTED
-BRANCH: project-management/loop-skeleton
-COMMITTED_ON_BRANCH: project-management/loop-skeleton
-COMMIT: 81a1910
-WORKTREE_CLEAN: yes
-TAGS_INTACT: 15 (untouched)
-HANDOFF_MD_IGNORED: yes
-AUTO_QUEUE: project-management/AUTO_QUEUE.md (created)
-EXTERNAL_API_CALLS: none
-MASTER_APP_CODE_CHANGED: no
-MERGES: none
+STATUS: FEATURE_BRANCH_COMPLETE
+BRANCH: feature/khatabook-ledger
+BASE_COMMIT: ea1424c
+FEATURE_COMMIT: db849d9
+WORKTREE_CLEAN: no (STATUS.txt/HANDOFF.md loop outputs modified)
+TAGS_INTACT: 14 (untouched)
+MERGES_TO_MASTER: none
 TAG_MUTATIONS: none
+EXTERNAL_API_CALLS: none
 
-CURRENT_ITEM: none in progress
-NEXT: human review of AUTO_QUEUE.md; pick a feature-branch item (explicit approval)
+CURRENT_ITEM: Khatabook / Ledger Management (feature/khatabook-ledger) - DONE locally
+VERIFIED: :app:testDebugUnitTest 91/91 pass; :app:assembleDebug BUILD SUCCESSFUL
+  (app-debug.apk installed on CPH2579 192.168.1.4:5555, app process alive, 0 fatals)
+NEXT: STOP before merging to master; human approval required.
 
-LAST_UPDATED: 2026-12-21 (IST)
+LAST_UPDATED: 2026-12-23 (IST)
