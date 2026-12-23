@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Smart Finance Planner</string>
+    <string name="plan_type_default">PRIORITY_FIRST</string>
+</resources>
