@@ -1,0 +1,60 @@
+name: Android CI / Releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Test + Assemble + Draft Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Compute APK SHA-256
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/app-debug.apk)
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          echo "$SHA  $(basename "$APK")" > apk-sha256.txt
+          echo "APK_SHA256=$SHA" >> "$GITHUB_ENV"
+          echo "SHA-256: $SHA"
+
+      - name: Upload APK + SHA-256 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            apk-sha256.txt
+          if-no-files-found: error
+
+      - name: Create draft release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          SHA=$(cat apk-sha256.txt | awk '{print $1}')
+          gh release create "$TAG"             app/build/outputs/apk/debug/app-debug.apk apk-sha256.txt             --draft             --title "SmartFinancePlanner $TAG"             --notes "Debug APK for $TAG
+          SHA-256: $SHA"
