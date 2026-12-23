@@ -62,6 +62,10 @@ object DatabaseModule {
 
     @Provides
     @Singleton
+    fun provideExpenseDao(db: AppDatabase): ExpenseDao = db.expenseDao()
+
+    @Provides
+    @Singleton
     fun provideTalkingPointDao(db: AppDatabase): TalkingPointDao = db.talkingPointDao()
 
     @Provides

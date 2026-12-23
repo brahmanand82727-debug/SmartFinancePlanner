@@ -200,7 +200,7 @@ fun DashboardScreen(navController: NavController, viewModel: DashboardViewModel 
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         SecondaryButton("+ Add Money", onClick = { addMoneyText = ""; showAddMoney = true })
-                        SecondaryButton("− Add Expense", onClick = { /* TODO: expense flow not in scope */ })
+                        SecondaryButton("− Add Expense", onClick = { navController.navigate(AppRoute.Expenses.toString()) })
                     }
                     SecondaryButton("📒 Khatabook / Ledger", onClick = { navController.navigate(AppRoute.Khatabook.toString()) })
                 }

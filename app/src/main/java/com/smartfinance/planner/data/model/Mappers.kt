@@ -1,6 +1,7 @@
 package com.smartfinance.planner.data.model
 
 import com.smartfinance.planner.data.local.entity.*
+import com.smartfinance.planner.domain.expense.model.ExpenseEntry
 import com.smartfinance.planner.domain.balance.model.Balance
 import com.smartfinance.planner.domain.common.repository.Transaction
 import com.smartfinance.planner.domain.khatabook.model.EntryType
@@ -49,4 +50,10 @@ fun LedgerEntry.toEntity(): LedgerEntryEntity = LedgerEntryEntity(
     id, partyId, amount,
     entryType = if (entryType == EntryType.GAVE) LedgerEntryType.GAVE else LedgerEntryType.GOT,
     note, timestamp
+)
+fun ExpenseEntryEntity.toDomain(): ExpenseEntry = ExpenseEntry(
+    id, amount, category, note, timestamp
+)
+fun ExpenseEntry.toEntity(): ExpenseEntryEntity = ExpenseEntryEntity(
+    id, amount, category, note, timestamp
 )

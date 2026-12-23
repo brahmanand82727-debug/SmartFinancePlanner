@@ -19,9 +19,10 @@ import com.smartfinance.planner.data.local.entity.*
         PersonEntity::class,
         TalkingPointEntity::class,
         PartyEntity::class,
-        LedgerEntryEntity::class
+        LedgerEntryEntity::class,
+        ExpenseEntryEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -33,6 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun personDao(): PersonDao
     abstract fun talkingPointDao(): TalkingPointDao
     abstract fun khatabookDao(): KhatabookDao
+    abstract fun expenseDao(): ExpenseDao
 
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null

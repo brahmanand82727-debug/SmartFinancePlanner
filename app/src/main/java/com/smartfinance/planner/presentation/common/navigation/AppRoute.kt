@@ -20,6 +20,7 @@ import kotlinx.serialization.Serializable
     @Serializable object Settings : AppRoute
     @Serializable object MeetingPrep : AppRoute
     @Serializable object Khatabook : AppRoute
+    @Serializable object Expenses : AppRoute
     @Serializable data class KhatabookPartyDetail(
         val partyId: Long,
         val isEdit: Boolean = false

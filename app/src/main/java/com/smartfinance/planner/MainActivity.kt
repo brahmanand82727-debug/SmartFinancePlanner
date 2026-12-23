@@ -28,6 +28,7 @@ import com.smartfinance.planner.presentation.khatabook.PartyListScreen
 import com.smartfinance.planner.presentation.common.theme.SmartFinanceTheme
 import com.smartfinance.planner.presentation.dashboard.DashboardScreen
 import com.smartfinance.planner.presentation.dashboard.DashboardViewModel
+import com.smartfinance.planner.presentation.expense.ExpenseScreen
 import com.smartfinance.planner.presentation.onboarding.OnboardingScreen
 import com.smartfinance.planner.presentation.onboarding.OnboardingViewModel
 import com.smartfinance.planner.presentation.planner.PurchaseConfirmationScreen
@@ -149,6 +150,9 @@ class MainActivity : ComponentActivity() {
                     }
                     composable(AppRoute.Khatabook.toString()) {
                         PartyListScreen(navController, hiltViewModel())
+                    }
+                    composable(AppRoute.Expenses.toString()) {
+                        ExpenseScreen(navController, hiltViewModel())
                     }
                     composable(
                         route = "khatabook_ledger/{partyId}",

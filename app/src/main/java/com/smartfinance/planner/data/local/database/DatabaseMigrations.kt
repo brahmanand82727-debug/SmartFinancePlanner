@@ -79,5 +79,29 @@ object DatabaseMigrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /**
+     * 4 -> 5: additive Expense table only. No ALTER/DROP on existing tables, so
+     * finance, Meeting Prep, Khatabook and any prior data are preserved.
+     */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `expense_entries` (
+                    `id` INTEGER NOT NULL,
+                    `amount` INTEGER NOT NULL,
+                    `category` TEXT NOT NULL,
+                    `note` TEXT NOT NULL DEFAULT '',
+                    `timestamp` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_expense_entries_category` ON `expense_entries` (`category`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_expense_entries_timestamp` ON `expense_entries` (`timestamp`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_expense_entries_category_timestamp` ON `expense_entries` (`category`, `timestamp`)")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }
