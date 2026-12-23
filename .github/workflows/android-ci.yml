@@ -30,7 +30,7 @@ jobs:
           java-version: '21'
 
       - name: Set up Gradle (with dependency + build cache)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
