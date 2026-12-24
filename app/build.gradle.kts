@@ -72,7 +72,7 @@ android {
         // versionName/apkUrl/sha256/notes). Leave empty to use the GitHub
         // Releases API fallback (note: the API does not expose the APK sha256,
         // so a manifest is required for verified auto-install).
-        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"\"")
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "https://github.com/brahmanand82727-debug/SmartFinancePlanner/releases/download/v1.0.0/version.json")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testOptions {
             unitTests {
