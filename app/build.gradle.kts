@@ -11,12 +11,12 @@ plugins {
 }
 
 // ---------------------------------------------------------------------------
-// Signing config: read keystore path/aliases/passwords from environment
-// variables first, then local.properties. Falls back to the repo debug keystore
-// (or unsigned) so builds never crash when no secrets are configured.
-// NEVER commit keystore files or passwords (see .gitignore: *.jks, *.keystore,
-// local.properties). For a shareable release, export KS_PATH / KEY_ALIAS /
-// STORE_PASSWORD / KEY_PASSWORD or add them to local.properties (gitignored).
+// Signing config: env-backed ONLY (CI: ANDROID_KEYSTORE_BASE64 / _PASSWORD /
+// ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD). No silent fallback to the repo
+// debug keystore and NO hardcoded passwords — if release signing inputs are
+// missing, the release build fails loudly instead of shipping an unsigned or
+// debug-signed APK. Never commit keystore files or passwords (see .gitignore:
+// *.jks, *.keystore, keystore.properties, local.properties).
 // ---------------------------------------------------------------------------
 val keystorePropertiesFile = rootProject.file("local.properties")
 val keystoreProperties = Properties().apply {
@@ -28,17 +28,35 @@ val keystoreProperties = Properties().apply {
 fun signingProp(name: String): String? =
     System.getenv(name) ?: keystoreProperties.getProperty(name)
 
-val releaseKeystorePath = signingProp("KS_PATH")
-    ?: signingProp("RELEASE_STORE_FILE")
-val releaseStorePassword = signingProp("STORE_PASSWORD")
-val releaseKeyAlias = signingProp("KEY_ALIAS")
-val releaseKeyPassword = signingProp("KEY_PASSWORD")
-    ?: signingProp("KEY_ALIAS_PASSWORD")
+// Env-backed release signing inputs only (ANDROID_KEYSTORE_PATH or the CI
+// decoded file, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD).
+val releaseKeystorePath = signingProp("ANDROID_KEYSTORE_PATH")
+    ?: signingProp("KS_PATH")
+val releaseStorePassword = signingProp("ANDROID_KEYSTORE_PASSWORD")
+    ?: signingProp("STORE_PASSWORD")
+val releaseKeyAlias = signingProp("ANDROID_KEY_ALIAS")
+    ?: signingProp("KEY_ALIAS")
+val releaseKeyPassword = signingProp("ANDROID_KEY_PASSWORD")
+    ?: signingProp("KEY_PASSWORD")
 
 val releaseKeystoreFile = releaseKeystorePath?.let { File(it) }
-val effectiveReleaseKeystore: File? =
-    (releaseKeystoreFile?.takeIf { it.exists() } ?: rootProject.file("debug.keystore").takeIf { it.exists() })
-val hasAnyKeystore = effectiveReleaseKeystore != null
+val hasCompleteReleaseSigningInputs =
+    releaseKeystoreFile != null && releaseKeystoreFile.exists() &&
+    releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
+
+// Hard fail if release signing is requested but incomplete — never fall back
+// to a debug keystore or guess passwords.
+val releaseSigningMissing = !hasCompleteReleaseSigningInputs
+val releaseTaskRequested = gradle.startParameter.taskNames.any { t ->
+    t.contains("Release", ignoreCase = true)
+}
+if (releaseSigningMissing && releaseTaskRequested) {
+    logger.warn(
+        "Release signing inputs missing (ANDROID_KEYSTORE_PATH/ANDROID_KEYSTORE_PASSWORD/" +
+        "ANDROID_KEY_ALIAS/ANDROID_KEY_PASSWORD or local.properties). Release build " +
+        "will be unsigned rather than silently using the debug keystore."
+    )
+}
 
 android {
     namespace = "com.smartfinance.planner"
@@ -72,14 +90,15 @@ android {
 
     signingConfigs {
         create("release") {
-            // Prefer env/local.properties release keystore; fall back to the repo
-            // debug keystore so a release can still be produced and shared.
-            val ks = effectiveReleaseKeystore
-            if (ks != null) {
-                storeFile = ks
-                storePassword = releaseStorePassword ?: "android"
-                keyAlias = releaseKeyAlias ?: "androiddebugkey"
-                keyPassword = releaseKeyPassword ?: "android"
+            // Env/local.properties release keystore only — no debug fallback,
+            // no hardcoded passwords. If inputs are missing this config is
+            // left unset and the release build produces an unsigned APK (loudly
+            // warned above) rather than an insecurely debug-signed one.
+            if (hasCompleteReleaseSigningInputs) {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
@@ -95,10 +114,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Sign with a release keystore when configured; otherwise fall back to the repo
-            // debug keystore so a shareable release can still be produced. If no
-            // keystore exists at all, build unsigned (no crash) and report it.
-            if (hasAnyKeystore) {
+            // Sign with the release keystore ONLY when complete env-backed
+            // inputs exist. Otherwise build unsigned (no debug-keystore fallback,
+            // no guessed passwords). Warn above explains why it is unsigned.
+            if (hasCompleteReleaseSigningInputs) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }

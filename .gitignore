@@ -34,3 +34,4 @@ local.properties
 # Kotlin
 *.class
 
+keystore.properties
