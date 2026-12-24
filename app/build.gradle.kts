@@ -66,13 +66,13 @@ android {
         applicationId = "com.smartfinance.planner"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         // Optional in-app update manifest URL (version.json with versionCode/
         // versionName/apkUrl/sha256/notes). Leave empty to use the GitHub
         // Releases API fallback (note: the API does not expose the APK sha256,
         // so a manifest is required for verified auto-install).
-        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"https://github.com/brahmanand82727-debug/SmartFinancePlanner/releases/download/v1.0.0/version.json\"")
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"https://github.com/brahmanand82727-debug/SmartFinancePlanner/releases/download/v1.0.1/version.json\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testOptions {
             unitTests {
