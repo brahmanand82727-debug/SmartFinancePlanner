@@ -67,3 +67,13 @@
 # used by the planner (already covered above). Keep default exception stack traces.
 -keepattributes *Annotation*
 -dontwarn androidx.**
+# ---------- Gson TypeToken / model protection (R8 TypeToken launch crash fix) ----------
+# The crash was an anonymous TypeToken subclass whose generic signature R8 stripped,
+# causing IllegalStateException on app launch. We now use TypeToken.getParameterized
+# (no anonymous subclass). Keep the model + Gson reflection surface explicitly so any
+# future TypeToken/parameterized use cannot be shrunk out of existence.
+-keep class com.smartfinance.planner.domain.planner.model.SelectedItemQty { *; }
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod
+-dontwarn com.google.gson.**
