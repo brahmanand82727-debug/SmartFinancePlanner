@@ -14,7 +14,7 @@ import java.lang.reflect.Type
 
 class Converters {
     private val gson = Gson()
-    private val itemQtyListType: Type = object : TypeToken<List<SelectedItemQty>>() {}.type
+    private val itemQtyListType: Type = TypeToken.getParameterized(List::class.java, SelectedItemQty::class.java).type
 
     @TypeConverter
     fun fromTransactionType(type: TransactionType): String = type.name
